@@ -1,10 +1,11 @@
+
 import { defineConfig } from 'astro/config';
 
-const base = (process.env.PUBLIC_APP_BASE_PATH || '/').trim();
+const base = (process.env.PUBLIC_APP_BASE_PATH || '/project-front-NESA').trim();
 
 export default defineConfig({
   output: 'static',
-  site: 'https://FreshNewStart.github.io',
+  site: 'https://freshnewstart.github.io',
   base: base.startsWith('/') ? base : `/${base}`,
   build: { format: 'directory' },
   vite: { envPrefix: 'PUBLIC_' },
