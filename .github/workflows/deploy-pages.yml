@@ -35,7 +35,8 @@ jobs:
       - name: Build Astro project
         run: npm run build
         env:
-          PUBLIC_APP_BASE_PATH: /project-front-NESA
+          PUBLIC_APP_BASE_PATH: /project-front-NESA/
+          PUBLIC_API_URL: https://leachy-fleeringly-saniya.ngrok-free.dev
 
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v4
