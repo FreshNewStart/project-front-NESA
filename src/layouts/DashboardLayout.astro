@@ -13,7 +13,7 @@ const { title = 'Dashboard' } = Astro.props;
     <title>{title}</title>
   </head>
   <body>
-    <Navigation />
+    <Navigation protectedPage />
     <main class="dashboard-layout"><slot /></main>
     <Footer />
   </body>

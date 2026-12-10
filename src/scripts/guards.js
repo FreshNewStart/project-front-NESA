@@ -11,5 +11,6 @@ export async function requireAuth(options = {}) {
     window.location.replace(route('unauthorized/'));
     return false;
   }
+  window.dispatchEvent(new Event('auth:authenticated'));
   return true;
 }

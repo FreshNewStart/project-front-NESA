@@ -6,7 +6,6 @@ import Alert from '../../components/Alert.astro';
 <DashboardLayout title="Dashboard - NPNGFL">
   <section class="dashboard-header">
     <div><p class="eyebrow">Account</p><h1>Dashboard</h1></div>
-    <button id="logout-button" class="button secondary" type="button">Sign out</button>
   </section>
   <Alert id="dashboard-alert" />
   <div id="dashboard-loading"><Loading label="Loading account..." /></div>
@@ -18,7 +17,6 @@ import Alert from '../../components/Alert.astro';
 <script>
   import { requireAuth } from '../../scripts/guards.js';
   import { auth } from '../../scripts/auth.js';
-  import { route } from '../../scripts/config.js';
 
   async function init() {
     if (!(await requireAuth())) return;
@@ -37,9 +35,5 @@ import Alert from '../../components/Alert.astro';
     }
   }
 
-  document.querySelector('#logout-button')?.addEventListener('click', async () => {
-    await auth.logout();
-    window.location.replace(route('login/'));
-  });
   init();
 </script>

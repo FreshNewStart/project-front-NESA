@@ -1,10 +1,45 @@
 ---
 import { route } from '../scripts/config.js';
+
+interface Props { protectedPage?: boolean; }
+const { protectedPage = false } = Astro.props;
 ---
 <nav class="site-nav" aria-label="Main navigation">
   <a class="brand" href={route()}><span class="brand-mark">BP</span> Boilerplate</a>
   <div class="nav-links">
-    <a href={route('login/')} data-auth-link="login">Login</a>
-    <a href={route('register/')} data-auth-link="register">Register</a>
+    <a href={route('login/')} data-auth-link="login" hidden={protectedPage}>Login</a>
+    <a href={route('register/')} data-auth-link="register" hidden={protectedPage}>Register</a>
+    <button class="button secondary" type="button" data-auth-link="logout" hidden>Sign out</button>
+    <span role="alert" data-auth-error hidden></span>
   </div>
 </nav>
+<script>
+  import { auth } from '../scripts/auth.js';
+  import { route } from '../scripts/config.js';
+
+  const loginLink = document.querySelector('[data-auth-link="login"]');
+  const registerLink = document.querySelector('[data-auth-link="register"]');
+  const logoutButton = document.querySelector('[data-auth-link="logout"]');
+  const logoutError = document.querySelector('[data-auth-error]');
+
+  window.addEventListener('auth:authenticated', () => {
+    if (loginLink) loginLink.hidden = true;
+    if (registerLink) registerLink.hidden = true;
+    if (logoutButton) logoutButton.hidden = false;
+  });
+
+  logoutButton?.addEventListener('click', async () => {
+    logoutButton.disabled = true;
+    if (logoutError) logoutError.hidden = true;
+    try {
+      await auth.logout();
+      window.location.replace(route('login/'));
+    } catch (error) {
+      if (logoutError) {
+        logoutError.textContent = error.message;
+        logoutError.hidden = false;
+      }
+      logoutButton.disabled = false;
+    }
+  });
+</script>
