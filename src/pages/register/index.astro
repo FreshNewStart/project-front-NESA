@@ -1,0 +1,39 @@
+---
+import AuthLayout from '../../layouts/AuthLayout.astro';
+import Alert from '../../components/Alert.astro';
+import { route } from '../../scripts/config.js';
+---
+<AuthLayout title="Register - NPNGFL">
+  <section class="auth-card">
+    <h1>Create account</h1>
+    <Alert id="register-alert" />
+    <form id="register-form" class="form">
+      <div class="field"><label for="name">Name</label><input id="name" name="name" minlength="2" maxlength="100" autocomplete="name" required /></div>
+      <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required /></div>
+      <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required /></div>
+      <button class="button" type="submit">Create account</button>
+    </form>
+    <p>Already registered? <a href={route('login/')}>Sign in</a></p>
+  </section>
+</AuthLayout>
+<script>
+  import { auth } from '../../scripts/auth.js';
+  import { route } from '../../scripts/config.js';
+  const form = document.querySelector('#register-form');
+  const alert = document.querySelector('#register-alert');
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    alert.hidden = true;
+    const data = Object.fromEntries(new FormData(form));
+    try {
+      await auth.register(data);
+      alert.textContent = 'Account created. You can now sign in.';
+      alert.classList.add('success');
+      alert.hidden = false;
+      setTimeout(() => window.location.replace(route('login/')), 700);
+    } catch (error) {
+      alert.textContent = error.message;
+      alert.hidden = false;
+    }
+  });
+</script>

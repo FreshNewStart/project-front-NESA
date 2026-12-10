@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import { route } from '../../scripts/config.js';
+---
+<BaseLayout title="Unauthorized - Boilerplate">
+  <Header title="403 - Unauthorized" text="Your account does not have permission to view this page." />
+  <a class="button" href={route('dashboard/')}>Return to dashboard</a>
+</BaseLayout>

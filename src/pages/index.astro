@@ -1,0 +1,44 @@
+---
+import AuthLayout from '../layouts/AuthLayout.astro';
+import Alert from '../components/Alert.astro';
+import { route } from '../scripts/config.js';
+---
+<AuthLayout title="Login - Boilerplate">
+  <section class="auth-card">
+    <h1>Welcome back</h1>
+    <Alert id="landing-login-alert" />
+    <form id="landing-login-form" class="form">
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required />
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required />
+      </div>
+      <button class="button" type="submit">Sign in</button>
+    </form>
+    <p>New here? <a href={route('register/')}>Create an account</a></p>
+  </section>
+</AuthLayout>
+
+<script>
+  import { auth } from '../scripts/auth.js';
+  import { route } from '../scripts/config.js';
+
+  const form = document.querySelector('#landing-login-form');
+  const alert = document.querySelector('#landing-login-alert');
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    alert.hidden = true;
+    const data = Object.fromEntries(new FormData(form));
+    try {
+      await auth.login(data);
+      window.location.replace(route('dashboard/'));
+    } catch (error) {
+      alert.textContent = error.message;
+      alert.hidden = false;
+    }
+  });
+</script>

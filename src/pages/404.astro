@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import { route } from '../scripts/config.js';
+---
+<BaseLayout title="404 - Boilerplate">
+  <Header title="404 - Page not found" text="The page you requested could not be found." />
+  <a class="button" href={route()}>Go home</a>
+</BaseLayout>

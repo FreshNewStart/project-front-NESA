@@ -1,0 +1,1 @@
+import{n as e,t}from"./auth.DXCKbw3s.js";var n=document.querySelector(`#landing-login-form`),r=document.querySelector(`#landing-login-alert`);n?.addEventListener(`submit`,async i=>{i.preventDefault(),r.hidden=!0;let a=Object.fromEntries(new FormData(n));try{await t.login(a),window.location.replace(e(`dashboard/`))}catch(e){r.textContent=e.message,r.hidden=!1}});

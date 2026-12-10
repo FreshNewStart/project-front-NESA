@@ -1,0 +1,45 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import Loading from '../../components/Loading.astro';
+import Alert from '../../components/Alert.astro';
+---
+<DashboardLayout title="Dashboard - NPNGFL">
+  <section class="dashboard-header">
+    <div><p class="eyebrow">Account</p><h1>Dashboard</h1></div>
+    <button id="logout-button" class="button secondary" type="button">Sign out</button>
+  </section>
+  <Alert id="dashboard-alert" />
+  <div id="dashboard-loading"><Loading label="Loading account..." /></div>
+  <section id="dashboard-content" class="card-grid" hidden>
+    <article class="card"><h2 id="user-name">User</h2><p id="user-email"></p><p><strong>Role:</strong> <span id="user-role"></span></p></article>
+    <article class="card"><h2>Session</h2><p>Access tokens are held only in memory. Refresh tokens are stored in an HttpOnly cookie.</p></article>
+  </section>
+</DashboardLayout>
+<script>
+  import { requireAuth } from '../../scripts/guards.js';
+  import { auth } from '../../scripts/auth.js';
+  import { route } from '../../scripts/config.js';
+
+  async function init() {
+    if (!(await requireAuth())) return;
+    const alert = document.querySelector('#dashboard-alert');
+    try {
+      await auth.getMe();
+      const user = auth.getUser();
+      document.querySelector('#user-name').textContent = user.name;
+      document.querySelector('#user-email').textContent = user.email;
+      document.querySelector('#user-role').textContent = user.role;
+      document.querySelector('#dashboard-loading').hidden = true;
+      document.querySelector('#dashboard-content').hidden = false;
+    } catch (error) {
+      alert.textContent = error.message;
+      alert.hidden = false;
+    }
+  }
+
+  document.querySelector('#logout-button')?.addEventListener('click', async () => {
+    await auth.logout();
+    window.location.replace(route('login/'));
+  });
+  init();
+</script>

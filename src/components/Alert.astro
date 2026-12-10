@@ -1,0 +1,5 @@
+---
+interface Props { id?: string; }
+const { id = 'alert' } = Astro.props;
+---
+<div id={id} class="alert" role="alert" hidden></div>

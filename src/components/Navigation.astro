@@ -1,0 +1,10 @@
+---
+import { route } from '../scripts/config.js';
+---
+<nav class="site-nav" aria-label="Main navigation">
+  <a class="brand" href={route()}><span class="brand-mark">BP</span> Boilerplate</a>
+  <div class="nav-links">
+    <a href={route('login/')} data-auth-link="login">Login</a>
+    <a href={route('register/')} data-auth-link="register">Register</a>
+  </div>
+</nav>
