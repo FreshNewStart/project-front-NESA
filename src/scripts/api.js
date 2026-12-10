@@ -2,6 +2,13 @@ import { config } from './config.js';
 import { auth } from './auth.js';
 
 let refreshPromise = null;
+const apiHostname = new URL(config.apiUrl).hostname;
+const usesNgrok = apiHostname.endsWith('.ngrok-free.dev') || apiHostname.endsWith('.ngrok-free.app');
+
+function addNgrokWarningBypass(headers) {
+  if (usesNgrok) headers.set('ngrok-skip-browser-warning', 'true');
+  return headers;
+}
 
 async function refreshAccessToken() {
   if (!refreshPromise) {
@@ -12,7 +19,7 @@ async function refreshAccessToken() {
 }
 
 export async function request(path, options = {}) {
-  const headers = new Headers(options.headers || {});
+  const headers = addNgrokWarningBypass(new Headers(options.headers || {}));
   if (options.body && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
@@ -32,7 +39,7 @@ export async function request(path, options = {}) {
       const refreshResult = await refreshAccessToken();
       if (refreshResult?.data?.accessToken) {
         auth.setAccessToken(refreshResult.data.accessToken);
-        const retryHeaders = new Headers(options.headers || {});
+        const retryHeaders = addNgrokWarningBypass(new Headers(options.headers || {}));
         retryHeaders.set('Authorization', `Bearer ${auth.getAccessToken()}`);
         if (options.body && !retryHeaders.has('Content-Type')) retryHeaders.set('Content-Type', 'application/json');
         response = await fetch(`${config.apiUrl}${config.apiBasePath}${path}`, {
