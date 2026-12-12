@@ -3,9 +3,13 @@ import AuthLayout from '../../layouts/AuthLayout.astro';
 import Alert from '../../components/Alert.astro';
 import { route } from '../../scripts/config.js';
 ---
-<AuthLayout title="Login - NPNGFL">
+<AuthLayout title="Login - NPNGFL" wide>
+  <video class="auth-video" src={route('Artboard.mp4')} autoplay muted playsinline preload="metadata" aria-label="NPNGFL featured video">
+      Your browser does not support the video element.
+    </video>
   <section class="auth-card">
-    <h1>Welcome back</h1>
+    <h1>Welcome </h1>
+    <p>Sign in to your account and let's build your online system together</p>
     <Alert id="login-alert" />
     <form id="login-form" class="form">
       <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required /></div>

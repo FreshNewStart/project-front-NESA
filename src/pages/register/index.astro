@@ -3,18 +3,21 @@ import AuthLayout from '../../layouts/AuthLayout.astro';
 import Alert from '../../components/Alert.astro';
 import { route } from '../../scripts/config.js';
 ---
-<AuthLayout title="Register - NPNGFL">
-  <section class="auth-card">
-    <h1>Create account</h1>
-    <Alert id="register-alert" />
-    <form id="register-form" class="form">
-      <div class="field"><label for="name">Name</label><input id="name" name="name" minlength="2" maxlength="100" autocomplete="name" required /></div>
-      <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required /></div>
-      <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required /></div>
-      <button class="button" type="submit">Create account</button>
-    </form>
-    <p>Already registered? <a href={route('login/')}>Sign in</a></p>
-  </section>
+<AuthLayout title="Register - NPNGFL" wide>
+    <video class="auth-video" src={route('Artboard.mp4')} autoplay muted playsinline preload="metadata" aria-label="NPNGFL featured video">
+      Your browser does not support the video element.
+    </video>
+    <section class="auth-card">
+      <h1>Create account</h1>
+      <Alert id="register-alert" />
+      <form id="register-form" class="form">
+        <div class="field"><label for="name">Name</label><input id="name" name="name" minlength="2" maxlength="100" autocomplete="name" required /></div>
+        <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required /></div>
+        <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required /></div>
+        <button class="button" type="submit">Create account</button>
+      </form>
+      <p>Already registered? <a href={route('login/')}>Sign in</a></p>
+    </section>
 </AuthLayout>
 <script>
   import { auth } from '../../scripts/auth.js';

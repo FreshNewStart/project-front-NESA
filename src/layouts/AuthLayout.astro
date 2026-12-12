@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
-interface Props { title: string; }
-const { title } = Astro.props;
+interface Props { title: string; wide?: boolean; }
+const { title, wide = false } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
@@ -11,6 +11,6 @@ const { title } = Astro.props;
     <title>{title}</title>
   </head>
   <body class="auth-body">
-    <main class="auth-shell"><slot /></main>
+    <main class:list={['auth-shell', wide && 'auth-shell-wide']}><slot /></main>
   </body>
 </html>
