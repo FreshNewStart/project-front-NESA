@@ -1,0 +1,79 @@
+---
+const groups = [
+  {
+    label: 'MAIN',
+    items: [
+      { id: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard' },
+    ],
+  },
+  {
+    label: 'BUSINESS OPERATIONS',
+    items: [
+      { id: 'customers-crm', label: 'Customers & CRM', icon: 'users' },
+      { id: 'quotations-orders', label: 'Quotations & Orders', icon: 'file-text' },
+      { id: 'production-workshop', label: 'Production & Workshop', icon: 'factory' },
+      { id: 'inventory-stock', label: 'Inventory & Stock', icon: 'package' },
+      { id: 'sales-distribution', label: 'Sales & Distribution', icon: 'shopping-cart' },
+      { id: 'procurement-suppliers', label: 'Procurement & Suppliers', icon: 'truck' },
+      { id: 'projects-installations', label: 'Projects & Installations', icon: 'clipboard-check' },
+    ],
+  },
+  {
+    label: 'ADMINISTRATION',
+    items: [
+      { id: 'finance-payments', label: 'Finance & Payments', icon: 'wallet' },
+      { id: 'staff-hr', label: 'Staff & HR', icon: 'users-round' },
+      { id: 'reports-analytics', label: 'Reports & Analytics', icon: 'chart' },
+    ],
+  },
+  {
+    label: 'SYSTEM',
+    items: [
+      { id: 'settings', label: 'Settings', icon: 'settings' },
+      { id: 'user-access', label: 'User Access & Permissions', icon: 'shield-check' },
+    ],
+  },
+];
+---
+
+<aside class="app-sidebar" data-app-sidebar>
+  <nav class="sidebar-nav" aria-label="Application navigation">
+    {groups.map((group) => (
+      <section class="nav-group">
+        <h2 class="nav-group-label">{group.label}</h2>
+        <div class="nav-group-items">
+          {group.items.map((item) => (
+            <a
+              class="nav-item"
+              href={`#${item.id}`}
+              data-module={item.id}
+              data-tooltip={item.label}
+              aria-label={item.label}
+            >
+              <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                {item.icon === 'layout-dashboard' && <><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></>}
+                {item.icon === 'users' && <><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></>}
+                {item.icon === 'file-text' && <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/></>}
+                {item.icon === 'factory' && <><path d="M3 21V10l6 3V9l6 4V6h3l3 15zM7 21v-3M11 21v-3M15 21v-3"/></>}
+                {item.icon === 'package' && <><path d="m21 8-9-5-9 5 9 5z"/><path d="m3 8 9 5 9-5v8l-9 5-9-5zM12 13v8"/></>}
+                {item.icon === 'shopping-cart' && <><circle cx="9" cy="20" r="1"/><circle cx="19" cy="20" r="1"/><path d="M3 4h2l2.5 11h11l2-7H6"/></>}
+                {item.icon === 'truck' && <><path d="M10 17H6a2 2 0 0 1-2-2V5h10v12M14 8h4l3 4v5h-7z"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></>}
+                {item.icon === 'clipboard-check' && <><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8 13l3 3 5-6"/></>}
+                {item.icon === 'wallet' && <><path d="M20 7V5a2 2 0 0 0-2-2H5a3 3 0 0 0 0 6h15v10H5a3 3 0 0 1-3-3V6"/><path d="M16 14h4"/></>}
+                {item.icon === 'users-round' && <><circle cx="12" cy="8" r="3"/><path d="M5 20a7 7 0 0 1 14 0M5 11a3 3 0 1 0 0-6M19 11a3 3 0 1 1 0-6"/></>}
+                {item.icon === 'chart' && <><path d="M3 3v18h18M7 16l4-5 3 2 5-7"/></>}
+                {item.icon === 'settings' && <><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.42 1.42-.06-.06A1.7 1.7 0 0 0 16.44 18a1.7 1.7 0 0 0-1 .6l-.09.1V20h-2v-.3l-.09-.1a1.7 1.7 0 0 0-1-.6 1.7 1.7 0 0 0-1.88.34l-.06.06-1.42-1.42.06-.06A1.7 1.7 0 0 0 9 16.44a1.7 1.7 0 0 0-.6-1l-.1-.09H6v-2h2.3l.1-.09a1.7 1.7 0 0 0 .6-1 1.7 1.7 0 0 0-.34-1.88l-.06-.06 1.42-1.42.06.06A1.7 1.7 0 0 0 12.26 9a1.7 1.7 0 0 0 1-.6l.09-.1V6h2v2.3l.09.1a1.7 1.7 0 0 0 1 .6 1.7 1.7 0 0 0 1.88-.34l.06-.06 1.42 1.42-.06.06A1.7 1.7 0 0 0 19.4 12a1.7 1.7 0 0 0 .6 1l.1.09H22v2h-2.3l-.1.09a1.7 1.7 0 0 0-.6.82z"/></>}
+                {item.icon === 'shield-check' && <><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></>}
+              </svg>
+              <span class="nav-label">{item.label}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))}
+  </nav>
+  <button class="sidebar-collapse" type="button" aria-label="Collapse sidebar" data-sidebar-collapse>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    <span>Collapse sidebar</span>
+  </button>
+</aside>

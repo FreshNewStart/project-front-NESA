@@ -1,0 +1,51 @@
+<header class="app-header">
+  <div class="header-left">
+    <button class="mobile-menu-button" type="button" aria-label="Open navigation" aria-expanded="false" data-sidebar-toggle>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <a class="company-brand" href="#dashboard" aria-label="NESA PNG Limited dashboard">
+      <span class="company-logo" aria-hidden="true">N</span>
+      <span class="brand-copy">
+        <strong>NESA PNG LIMITED</strong>
+        <small>Management Portal</small>
+      </span>
+    </a>
+  </div>
+
+  <div class="header-actions">
+    <div class="header-dropdown">
+      <button class="icon-button" type="button" aria-label="Notifications" aria-expanded="false" data-notification-toggle>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+        <span class="notification-dot"></span>
+      </button>
+      <div class="dropdown-panel notification-panel" data-notification-menu hidden>
+        <div class="dropdown-heading"><strong>Notifications</strong><span>3 new</span></div>
+        <p>Production Job PR-102 is ready for review.</p>
+        <p>5 stock items are below reorder levels.</p>
+        <p>A customer payment was received.</p>
+      </div>
+    </div>
+
+    <div class="header-dropdown profile-dropdown">
+      <button class="profile-button" type="button" aria-expanded="false" data-profile-toggle>
+        <span class="avatar" data-user-avatar>U</span>
+        <span class="profile-copy">
+          <strong data-user-name>Loading...</strong>
+          <small data-user-role>Account</small>
+        </span>
+        <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+      </button>
+      <div class="dropdown-panel profile-panel" data-profile-menu hidden>
+        <div class="profile-summary">
+          <strong data-user-name-full>User</strong>
+          <span data-user-email></span>
+        </div>
+        <button type="button" class="profile-action" data-profile-action>Profile</button>
+        <button type="button" class="profile-action" data-profile-action>Account settings</button>
+        <div class="dropdown-divider"></div>
+        <button type="button" class="profile-action sign-out" data-auth-link="logout">Sign out</button>
+        <span class="dropdown-error" role="alert" data-auth-error hidden></span>
+      </div>
+    </div>
+  </div>
+</header>

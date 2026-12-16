@@ -1,0 +1,67 @@
+---
+const cards = [
+  { label: 'Total Sales', value: 'K 2.48M', tone: 'green' },
+  { label: 'Outstanding Invoices', value: 'K 186K', tone: 'gold' },
+  { label: 'Active Orders', value: '48', tone: 'green' },
+  { label: 'Production Jobs', value: '32', tone: 'blue' },
+  { label: 'Pending Quotations', value: '16', tone: 'gold' },
+  { label: 'Low Stock Alerts', value: '8', tone: 'red' },
+];
+const operations = [
+  { label: 'Awaiting production', value: 12, color: '#d9a441' },
+  { label: 'Currently in production', value: 32, color: '#4b806e' },
+  { label: 'Ready for delivery', value: 9, color: '#173d32' },
+  { label: 'Awaiting customer approval', value: 7, color: '#8b9b93' },
+];
+const activities = [
+  { title: 'New customer quotation created', time: '12 minutes ago', icon: 'Q' },
+  { title: 'Production job assigned', time: '38 minutes ago', icon: 'P' },
+  { title: 'Inventory stock updated', time: '1 hour ago', icon: 'I' },
+  { title: 'Customer payment received', time: '2 hours ago', icon: 'F' },
+  { title: 'Installation scheduled', time: 'Yesterday', icon: 'J' },
+];
+---
+
+<section class="summary-grid" aria-label="Management summary">
+  {cards.map((card) => (
+    <article class={`summary-card tone-${card.tone}`}>
+      <div>
+        <p>{card.label}</p>
+        <strong>{card.value}</strong>
+      </div>
+      <span class="summary-accent" aria-hidden="true"></span>
+    </article>
+  ))}
+</section>
+
+<section class="dashboard-panels">
+  <article class="content-panel operational-panel">
+    <div class="panel-heading">
+      <div><h2>Operational Overview</h2><p>Current order status</p></div>
+      <button type="button" class="text-button">View orders</button>
+    </div>
+    <div class="operation-list">
+      {operations.map((item) => (
+        <div class="operation-row">
+          <span class="operation-indicator" style={`--indicator: ${item.color}`}></span>
+          <span>{item.label}</span>
+          <strong>{item.value}</strong>
+        </div>
+      ))}
+    </div>
+  </article>
+
+  <article class="content-panel activity-panel">
+    <div class="panel-heading">
+      <div><h2>Recent Activities</h2><p>Latest team updates</p></div>
+    </div>
+    <div class="activity-list">
+      {activities.map((activity) => (
+        <div class="activity-row">
+          <span class="activity-icon">{activity.icon}</span>
+          <div><strong>{activity.title}</strong><small>{activity.time}</small></div>
+        </div>
+      ))}
+    </div>
+  </article>
+</section>

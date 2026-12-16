@@ -1,39 +1,69 @@
 ---
 import DashboardLayout from '../../layouts/DashboardLayout.astro';
-import Loading from '../../components/Loading.astro';
-import Alert from '../../components/Alert.astro';
+import DashboardOverview from '../../components/DashboardOverview.astro';
+import ModulePlaceholder from '../../components/ModulePlaceholder.astro';
+
+const modules = [
+  ['dashboard', 'Dashboard Overview', 'Company performance and operational overview'],
+  ['customers-crm', 'Customer Management', 'Manage customer profiles and relationships'],
+  ['quotations-orders', 'Quotations & Orders', 'Prepare quotations and manage customer orders'],
+  ['production-workshop', 'Production Management', 'Monitor manufacturing and workshop activities'],
+  ['inventory-stock', 'Inventory Management', 'Manage raw materials and finished products'],
+  ['sales-distribution', 'Sales Management', 'Manage retail, wholesale and distribution activities'],
+  ['procurement-suppliers', 'Procurement Management', 'Manage suppliers and purchasing activities'],
+  ['projects-installations', 'Project Management', 'Manage commercial projects and installations'],
+  ['finance-payments', 'Financial Management', 'Manage invoices, payments and expenses'],
+  ['staff-hr', 'Human Resources', 'Manage employees and staff administration'],
+  ['reports-analytics', 'Reports & Analytics', 'View business performance and operational reports'],
+  ['settings', 'System Settings', 'Manage application preferences and configuration'],
+  ['user-access', 'Access Management', 'Manage user accounts, roles and permissions'],
+];
 ---
 <DashboardLayout title="Dashboard - NPNGFL">
-  <section class="dashboard-header">
-    <div><p class="eyebrow">Account</p><h1>Dashboard</h1></div>
-  </section>
-  <Alert id="dashboard-alert" />
-  <div id="dashboard-loading"><Loading label="Loading account..." /></div>
-  <section id="dashboard-content" class="card-grid" hidden>
-    <article class="card"><h2 id="user-name">User</h2><p id="user-email"></p><p><strong>Role:</strong> <span id="user-role"></span></p></article>
-    <article class="card"><h2>Session</h2><p>Access tokens are held only in memory. Refresh tokens are stored in an HttpOnly cookie.</p></article>
-  </section>
-</DashboardLayout>
-<script>
-  import { requireAuth } from '../../scripts/guards.js';
-  import { auth } from '../../scripts/auth.js';
+  {modules.map(([id, title, description]) => (
+    <section class="module-panel" data-module-panel={id} hidden={id !== 'dashboard'}>
+      {id === 'dashboard'
+        ? (
+          <div class="module-page">
+            <header class="workspace-heading dashboard-heading">
+              <div><p class="section-label">WORKSPACE</p><h1>Dashboard Overview</h1><p>Company performance and operational overview</p></div>
+              <div class="date-chip">Today</div>
+            </header>
+            <DashboardOverview />
+          </div>
+        )
+        : <ModulePlaceholder title={title} description={description} />}
+    </section>
+  ))}
+  <script>
+    const panels = [...document.querySelectorAll('[data-module-panel]')];
+    const navItems = [...document.querySelectorAll('[data-module]')];
+    const validIds = new Set(panels.map((panel) => panel.dataset.modulePanel));
 
-  async function init() {
-    if (!(await requireAuth())) return;
-    const alert = document.querySelector('#dashboard-alert');
-    try {
-      await auth.getMe();
-      const user = auth.getUser();
-      document.querySelector('#user-name').textContent = user.name;
-      document.querySelector('#user-email').textContent = user.email;
-      document.querySelector('#user-role').textContent = user.role;
-      document.querySelector('#dashboard-loading').hidden = true;
-      document.querySelector('#dashboard-content').hidden = false;
-    } catch (error) {
-      alert.textContent = error.message;
-      alert.hidden = false;
+    function showModule(id, updateHash = false) {
+      const activeId = validIds.has(id) ? id : 'dashboard';
+      panels.forEach((panel) => { panel.hidden = panel.dataset.modulePanel !== activeId; });
+      navItems.forEach((item) => {
+        const active = item.dataset.module === activeId;
+        item.classList.toggle('active', active);
+        if (active) item.setAttribute('aria-current', 'page');
+        else item.removeAttribute('aria-current');
+      });
+      if (updateHash) history.replaceState(null, '', `#${activeId}`);
+      document.querySelector('[data-app-workspace]')?.scrollTo({ top: 0 });
+      document.querySelector('[data-app-shell]')?.classList.remove('mobile-sidebar-open');
     }
-  }
 
-  init();
-</script>
+    function getHashModule() {
+      const id = window.location.hash.replace(/^#/, '');
+      return validIds.has(id) ? id : 'dashboard';
+    }
+
+    navItems.forEach((item) => item.addEventListener('click', (event) => {
+      event.preventDefault();
+      showModule(item.dataset.module, true);
+    }));
+    window.addEventListener('hashchange', () => showModule(getHashModule()));
+    showModule(getHashModule());
+  </script>
+</DashboardLayout>

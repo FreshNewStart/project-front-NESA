@@ -1,6 +1,6 @@
 ---
-import Navigation from '../components/Navigation.astro';
-import Footer from '../components/Footer.astro';
+import AppHeader from '../components/AppHeader.astro';
+import AppSidebar from '../components/AppSidebar.astro';
 import '../styles/global.css';
 interface Props { title?: string; }
 const { title = 'Dashboard' } = Astro.props;
@@ -12,9 +12,99 @@ const { title = 'Dashboard' } = Astro.props;
     <meta name="viewport" content="width=device-width" />
     <title>{title}</title>
   </head>
-  <body>
-    <Navigation protectedPage />
-    <main class="dashboard-layout"><slot /></main>
-    <Footer />
+  <body class="dashboard-body">
+    <div class="app-shell" data-app-shell>
+      <AppHeader />
+      <AppSidebar />
+      <div class="sidebar-backdrop" data-sidebar-backdrop></div>
+      <main class="app-workspace" data-app-workspace><slot /></main>
+    </div>
+    <script>
+      import { requireAuth } from '../scripts/guards.js';
+      import { auth } from '../scripts/auth.js';
+      import { route } from '../scripts/config.js';
+
+      const shell = document.querySelector('[data-app-shell]');
+      const sidebar = document.querySelector('[data-app-sidebar]');
+      const backdrop = document.querySelector('[data-sidebar-backdrop]');
+      const collapseButton = document.querySelector('[data-sidebar-collapse]');
+      const mobileButton = document.querySelector('[data-sidebar-toggle]');
+
+      function setMobileSidebar(open) {
+        shell?.classList.toggle('mobile-sidebar-open', open);
+        mobileButton?.setAttribute('aria-expanded', String(open));
+      }
+
+      mobileButton?.addEventListener('click', () => setMobileSidebar(!shell?.classList.contains('mobile-sidebar-open')));
+      backdrop?.addEventListener('click', () => setMobileSidebar(false));
+
+      collapseButton?.addEventListener('click', () => {
+        const collapsed = shell?.classList.toggle('sidebar-collapsed');
+        collapseButton.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+        try { localStorage.setItem('nesa-sidebar-collapsed', String(Boolean(collapsed))); } catch {}
+      });
+
+      if (window.matchMedia('(min-width: 761px)').matches) {
+        let stored = null;
+        try { stored = localStorage.getItem('nesa-sidebar-collapsed'); } catch {}
+        if (stored === 'true' || (stored === null && window.matchMedia('(max-width: 1100px)').matches)) {
+          shell?.classList.add('sidebar-collapsed');
+        }
+      }
+
+      document.querySelectorAll('[data-profile-toggle], [data-notification-toggle]').forEach((button) => {
+        button.addEventListener('click', (event) => {
+          event.stopPropagation();
+          const isProfile = button.hasAttribute('data-profile-toggle');
+          const menu = document.querySelector(isProfile ? '[data-profile-menu]' : '[data-notification-menu]');
+          const other = document.querySelector(isProfile ? '[data-notification-menu]' : '[data-profile-menu]');
+          if (!menu) return;
+          const willOpen = menu.hidden;
+          if (other) other.hidden = true;
+          menu.hidden = !willOpen;
+          button.setAttribute('aria-expanded', String(willOpen));
+        });
+      });
+      document.addEventListener('click', () => {
+        document.querySelectorAll('[data-profile-menu], [data-notification-menu]').forEach((menu) => { menu.hidden = true; });
+        document.querySelectorAll('[data-profile-toggle], [data-notification-toggle]').forEach((button) => button.setAttribute('aria-expanded', 'false'));
+      });
+
+      const logoutButton = document.querySelector('[data-auth-link="logout"]');
+      const logoutError = document.querySelector('[data-auth-error]');
+      logoutButton?.addEventListener('click', async () => {
+        logoutButton.disabled = true;
+        if (logoutError) logoutError.hidden = true;
+        try {
+          await auth.logout();
+          window.location.replace(route('login/'));
+        } catch (error) {
+          if (logoutError) {
+            logoutError.textContent = error instanceof Error ? error.message : 'Unable to sign out.';
+            logoutError.hidden = false;
+          }
+          logoutButton.disabled = false;
+        }
+      });
+
+      async function init() {
+        if (!(await requireAuth())) return;
+        try {
+          await auth.getMe();
+        } catch {}
+        const user = auth.getUser();
+        if (!user) return;
+        const name = user.name || user.fullName || [user.firstName, user.lastName].filter(Boolean).join(' ') || 'User';
+        const initials = name.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase()
+          || 'U';
+        document.querySelectorAll('[data-user-name]').forEach((element) => { element.textContent = name; });
+        document.querySelectorAll('[data-user-name-full]').forEach((element) => { element.textContent = name; });
+        document.querySelectorAll('[data-user-email]').forEach((element) => { element.textContent = user.email || ''; });
+        document.querySelectorAll('[data-user-role]').forEach((element) => { element.textContent = user.role || 'Account'; });
+        document.querySelectorAll('[data-user-avatar]').forEach((element) => { element.textContent = initials; });
+      }
+
+      init();
+    </script>
   </body>
 </html>
