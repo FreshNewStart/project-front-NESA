@@ -4,6 +4,7 @@ import DashboardOverview from '../../components/DashboardOverview.astro';
 import ModulePlaceholder from '../../components/ModulePlaceholder.astro';
 import RoleManagement from '../../components/RoleManagement.astro';
 import PermissionManagement from '../../components/PermissionManagement.astro';
+import UserAccess from '../../components/UserAccess.astro';
 
 const modules = [
   ['dashboard', 'Dashboard Overview', 'Company performance and operational overview'],
@@ -67,7 +68,7 @@ const modules = [
           </div>
         )
         : id === 'user-access'
-          ? <RoleManagement />
+          ? <UserAccess />
           : id === 'permission-management'
             ? <PermissionManagement />
           : <ModulePlaceholder title={title} description={description} />}

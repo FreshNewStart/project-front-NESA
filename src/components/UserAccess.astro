@@ -1,0 +1,284 @@
+---
+import RoleManagement from './RoleManagement.astro';
+import PermissionManagement from './PermissionManagement.astro';
+---
+
+<section class="user-access" aria-label="User Access and Permissions">
+  <nav class="access-tabs" aria-label="User Access sections">
+    <button type="button" class="access-tab active" data-access-tab="users" aria-selected="true">User Directory</button>
+    <button type="button" class="access-tab" data-access-tab="roles" aria-selected="false">Role Management</button>
+    <button type="button" class="access-tab" data-access-tab="permissions" aria-selected="false">Permission Management</button>
+    <button type="button" class="access-tab" data-access-tab="login" aria-selected="false">Login History</button>
+    <button type="button" class="access-tab" data-access-tab="activity" aria-selected="false">Activity Logs</button>
+  </nav>
+
+  <section class="access-panel" data-access-panel="users">
+    <header class="workspace-heading">
+      <div><p class="section-label">USER ACCESS &amp; PERMISSIONS</p><h1>User Directory</h1><p>Manage registered system accounts, profiles and access.</p></div>
+      <button type="button" class="access-primary" data-user-create>Create new user</button>
+    </header>
+    <p class="access-feedback" role="status" data-access-feedback hidden></p>
+    <section class="access-stats" data-user-stats>
+      <article><span>Total Users</span><strong data-stat="total">—</strong></article>
+      <article><span>Active Users</span><strong data-stat="active">—</strong></article>
+      <article><span>Pending Activation</span><strong data-stat="pending">—</strong></article>
+      <article><span>Suspended</span><strong data-stat="suspended">—</strong></article>
+      <article><span>Deactivated</span><strong data-stat="deactivated">—</strong></article>
+    </section>
+    <section class="access-directory">
+      <div class="access-directory-heading">
+        <h2>User directory</h2>
+        <div class="access-filters">
+          <input type="search" placeholder="Search users" data-user-search />
+          <select data-user-status>
+            <option value="">All statuses</option>
+            <option value="active">Active</option>
+            <option value="pending_activation">Pending Activation</option>
+            <option value="suspended">Suspended</option>
+            <option value="deactivated">Deactivated</option>
+          </select>
+        </div>
+      </div>
+      <div class="access-table-scroll">
+        <table class="access-table">
+          <thead><tr><th>Name</th><th>Employee ID</th><th>Email</th><th>Department</th><th>Designation</th><th>Role</th><th>Status</th><th>Last login</th><th>Actions</th></tr></thead>
+          <tbody data-user-rows><tr><td colspan="9">Loading users…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="access-pagination"><span data-user-page></span><div><button type="button" data-user-page-change="-1">Previous</button><button type="button" data-user-page-change="1">Next</button></div></div>
+    </section>
+  </section>
+
+  <section class="access-panel" data-access-panel="roles" hidden><RoleManagement /></section>
+  <section class="access-panel" data-access-panel="permissions" hidden><PermissionManagement /></section>
+
+  <section class="access-panel" data-access-panel="login" hidden>
+    <header class="workspace-heading"><div><p class="section-label">USER ACCESS &amp; PERMISSIONS</p><h1>Login History</h1><p>Review authentication activity and session lifecycle events.</p></div></header>
+    <div class="access-directory-heading"><h2>Authentication events</h2><div class="access-filters"><input type="search" placeholder="Search email or IP" data-login-search /><select data-login-status><option value="">All statuses</option><option value="active">Active</option><option value="logged_out">Logged Out</option><option value="revoked">Revoked</option><option value="expired">Expired</option><option value="failed">Failed Login</option></select></div></div>
+    <div class="access-table-scroll"><table class="access-table"><thead><tr><th>Date and time</th><th>Email</th><th>Status</th><th>IP address</th><th>Device/browser</th><th>Termination</th></tr></thead><tbody data-login-rows><tr><td colspan="6">Loading login history…</td></tr></tbody></table></div>
+  </section>
+
+  <section class="access-panel" data-access-panel="activity" hidden>
+    <header class="workspace-heading"><div><p class="section-label">USER ACCESS &amp; PERMISSIONS</p><h1>Activity Logs</h1><p>Monitor important administrative and system operations.</p></div></header>
+    <div class="access-directory-heading"><h2>System activity</h2><div class="access-filters"><input type="search" placeholder="Search activity" data-activity-search /><input type="text" placeholder="Module" data-activity-module /></div></div>
+    <div class="access-table-scroll"><table class="access-table"><thead><tr><th>Date and time</th><th>Actor</th><th>Module</th><th>Action</th><th>Resource</th><th>Outcome</th><th>Description</th></tr></thead><tbody data-activity-rows><tr><td colspan="7">Loading activity logs…</td></tr></tbody></table></div>
+  </section>
+</section>
+
+<dialog class="access-dialog" data-create-user-dialog>
+  <form class="access-dialog-card" data-create-user-form>
+    <div class="access-dialog-heading"><div><p class="section-label">NEW ACCOUNT</p><h2>Create system user</h2></div><button type="button" data-close-create>×</button></div>
+    <div class="access-form-grid">
+      <label>Full name<input name="name" required minlength="2" maxlength="100" /></label>
+      <label>Email address<input name="email" type="email" required /></label>
+      <label>Employee ID<input name="employeeId" maxlength="50" /></label>
+      <label>Phone number<input name="phone" maxlength="40" /></label>
+      <label>Department<input name="department" maxlength="100" /></label>
+      <label>Designation<input name="designation" maxlength="100" /></label>
+      <label>System role<select name="roleId" data-create-role-select><option value="">No role assigned</option></select></label>
+      <label>Account status<select name="accountStatus"><option value="pending_activation">Pending Activation</option><option value="active">Active</option><option value="suspended">Suspended</option><option value="deactivated">Deactivated</option></select></label>
+      <label class="access-wide">Initial password<input name="password" type="password" minlength="12" maxlength="128" required /><small>Minimum 12 characters. Share through a secure channel.</small></label>
+    </div>
+    <p class="access-form-error" data-create-user-error hidden></p>
+    <div class="access-dialog-actions"><button type="button" data-close-create>Cancel</button><button type="submit" class="access-primary">Create user</button></div>
+  </form>
+</dialog>
+
+<script>
+  import { request } from '../scripts/api.js';
+  import { auth } from '../scripts/auth.js';
+  import { hasPermission } from '../scripts/permissions.js';
+
+  const tabs = [...document.querySelectorAll('[data-access-tab]')];
+  const panels = [...document.querySelectorAll('[data-access-panel]')];
+  const feedback = document.querySelector('[data-access-feedback]');
+  let userPage = 1;
+  let userPages = 1;
+  let searchTimer;
+
+  function showTab(id) {
+    tabs.forEach((tab) => {
+      const active = tab.dataset.accessTab === id;
+      tab.classList.toggle('active', active);
+      tab.setAttribute('aria-selected', String(active));
+    });
+    panels.forEach((panel) => { panel.hidden = panel.dataset.accessPanel !== id; });
+  }
+  tabs.forEach((tab) => tab.addEventListener('click', () => {
+    showTab(tab.dataset.accessTab);
+    if (tab.dataset.accessTab === 'login') loadLogin();
+    if (tab.dataset.accessTab === 'activity') loadActivity();
+  }));
+
+  function text(value) { return value === null || value === undefined || value === '' ? '—' : String(value); }
+  function date(value) { return value ? new Date(value).toLocaleString() : '—'; }
+  function status(value) { return String(value || '').replaceAll('_', ' ').replace(/\b\w/g, (char) => char.toUpperCase()); }
+
+  async function loadUsers() {
+    if (!hasPermission('users.view')) return;
+    const search = document.querySelector('[data-user-search]')?.value.trim();
+    const accountStatus = document.querySelector('[data-user-status]')?.value;
+    const params = new URLSearchParams({ page: String(userPage), limit: '25' });
+    if (search) params.set('search', search);
+    if (accountStatus) params.set('accountStatus', accountStatus);
+    try {
+      const [list, stats] = await Promise.all([
+        request(`/users?${params}`),
+        request('/users/stats'),
+      ]);
+      const rows = list.data.users.map((user) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `<td>${text(user.fullName)}</td><td>${text(user.employeeId)}</td><td>${text(user.email)}</td><td>${text(user.department)}</td><td>${text(user.designation)}</td><td>${text(user.roleName || user.roleSlug || user.role)}</td><td><span class="access-status">${status(user.accountStatus)}</span></td><td>${date(user.lastLogin)}</td><td><button type="button" class="access-row-button" data-user-profile="${user.id}">View</button></td>`;
+        return row;
+      });
+      document.querySelector('[data-user-rows]').replaceChildren(...rows, ...(rows.length ? [] : [Object.assign(document.createElement('tr'), { innerHTML: '<td colspan="9">No users found.</td>' })]));
+      Object.entries(stats.data.stats).forEach(([key, value]) => {
+        const node = document.querySelector(`[data-stat="${key}"]`);
+        if (node) node.textContent = String(value);
+      });
+      userPages = list.data.pagination.pages;
+      document.querySelector('[data-user-page]').textContent = `Page ${list.data.pagination.page} of ${userPages}`;
+    } catch (error) {
+      feedback.textContent = error.message;
+      feedback.dataset.error = 'true';
+      feedback.hidden = false;
+    }
+  }
+
+  async function loadRolesForCreate() {
+    try {
+      const result = await request('/roles');
+      const select = document.querySelector('[data-create-role-select]');
+      select.replaceChildren(...result.data.roles.map((role) => {
+        const option = document.createElement('option');
+        option.value = role.id;
+        option.textContent = role.name;
+        return option;
+      }));
+    } catch {}
+  }
+
+  async function loadLogin() {
+    if (!hasPermission('audit.view')) return;
+    const search = document.querySelector('[data-login-search]')?.value.trim();
+    const statusValue = document.querySelector('[data-login-status]')?.value;
+    const params = new URLSearchParams();
+    if (search) params.set('search', search);
+    if (statusValue) params.set('status', statusValue);
+    try {
+      const result = await request(`/audit/login-history?${params}`);
+      const rows = result.data.events.map((event) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `<td>${date(event.createdAt)}</td><td>${text(event.emailSnapshot)}</td><td>${status(event.status)}</td><td>${text(event.ipAddress)}</td><td>${text(event.userAgent)}</td><td>${text(event.terminationReason)}</td>`;
+        return row;
+      });
+      document.querySelector('[data-login-rows]').replaceChildren(...rows, ...(rows.length ? [] : [Object.assign(document.createElement('tr'), { innerHTML: '<td colspan="6">No login history found.</td>' })]));
+    } catch (error) {
+      document.querySelector('[data-login-rows]').innerHTML = `<tr><td colspan="6">${error.message}</td></tr>`;
+    }
+  }
+
+  async function loadActivity() {
+    if (!hasPermission('audit.view')) return;
+    const search = document.querySelector('[data-activity-search]')?.value.trim();
+    const moduleName = document.querySelector('[data-activity-module]')?.value.trim();
+    const params = new URLSearchParams();
+    if (search) params.set('search', search);
+    if (moduleName) params.set('module', moduleName);
+    try {
+      const result = await request(`/audit/activity?${params}`);
+      const rows = result.data.events.map((event) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `<td>${date(event.createdAt)}</td><td>${text(event.actorName)}</td><td>${text(event.resource)}</td><td>${text(event.action)}</td><td>${text(event.resourceId)}</td><td>${status(event.outcome)}</td><td>${text(event.details?.description || event.action)}</td>`;
+        return row;
+      });
+      document.querySelector('[data-activity-rows]').replaceChildren(...rows, ...(rows.length ? [] : [Object.assign(document.createElement('tr'), { innerHTML: '<td colspan="7">No activity logs found.</td>' })]));
+    } catch (error) {
+      document.querySelector('[data-activity-rows]').innerHTML = `<tr><td colspan="7">${error.message}</td></tr>`;
+    }
+  }
+
+  document.querySelector('[data-user-search]')?.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => { userPage = 1; loadUsers(); }, 300);
+  });
+  document.querySelector('[data-user-status]')?.addEventListener('change', () => { userPage = 1; loadUsers(); });
+  document.querySelectorAll('[data-user-page-change]').forEach((button) => button.addEventListener('click', () => {
+    const next = userPage + Number(button.dataset.userPageChange);
+    if (next >= 1 && next <= userPages) { userPage = next; loadUsers(); }
+  }));
+
+  const createDialog = document.querySelector('[data-create-user-dialog]');
+  document.querySelector('[data-user-create]')?.addEventListener('click', () => {
+    if (!hasPermission('users.create')) { feedback.textContent = 'You do not have permission to create users.'; feedback.hidden = false; return; }
+    loadRolesForCreate();
+    createDialog?.showModal();
+  });
+  document.querySelectorAll('[data-close-create]').forEach((button) => button.addEventListener('click', () => createDialog?.close()));
+  document.querySelector('[data-create-user-form]')?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const body = Object.fromEntries(new FormData(form));
+    if (!body.roleId) delete body.roleId;
+    try {
+      await request('/users', { method: 'POST', body: JSON.stringify(body) });
+      form.reset();
+      createDialog.close();
+      feedback.textContent = 'User account created.';
+      feedback.dataset.error = 'false';
+      feedback.hidden = false;
+      loadUsers();
+    } catch (error) {
+      const node = document.querySelector('[data-create-user-error]');
+      node.textContent = error.message;
+      node.hidden = false;
+    }
+  });
+  document.querySelector('[data-login-search]')?.addEventListener('input', () => loadLogin());
+  document.querySelector('[data-login-status]')?.addEventListener('change', () => loadLogin());
+  document.querySelector('[data-activity-search]')?.addEventListener('input', () => loadActivity());
+  document.querySelector('[data-activity-module]')?.addEventListener('input', () => loadActivity());
+
+  showTab('users');
+  loadUsers();
+  window.addEventListener('auth:permissions-ready', () => loadUsers());
+</script>
+
+<style>
+  .user-access { min-height: 100%; }
+  .access-tabs { display:flex; gap:4px; margin-bottom:22px; overflow-x:auto; border-bottom:1px solid var(--color-border); }
+  .access-tab { border:0; border-bottom:3px solid transparent; background:transparent; padding:12px 14px; color:var(--color-text-muted); font:inherit; font-size:12px; font-weight:750; white-space:nowrap; cursor:pointer; }
+  .access-tab.active { border-bottom-color:var(--color-secondary); color:var(--color-primary); }
+  .access-feedback,.access-form-error { padding:10px 12px; border-radius:7px; background:#EAF5EE; color:#28563D; }
+  .access-feedback[data-error="true"],.access-form-error { background:#FFF1F0; color:#9A2F25; }
+  .access-stats { display:grid; grid-template-columns:repeat(5,minmax(110px,1fr)); gap:12px; margin-bottom:18px; }
+  .access-stats article { display:grid; gap:5px; padding:16px; border:1px solid var(--color-border); border-radius:9px; background:#fff; }
+  .access-stats span { color:var(--color-text-muted); font-size:11px; }
+  .access-stats strong { color:var(--color-primary-dark); font-size:24px; }
+  .access-directory { border:1px solid var(--color-border); border-radius:10px; background:#fff; overflow:hidden; }
+  .access-directory-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px; border-bottom:1px solid var(--color-border); }
+  .access-directory-heading h2 { margin:0; color:var(--color-primary-dark); font-size:15px; }
+  .access-filters { display:flex; gap:8px; }
+  .access-filters input,.access-filters select { height:38px; border:1px solid var(--color-border); border-radius:7px; background:#fff; padding:0 10px; font:inherit; font-size:12px; }
+  .access-table-scroll { overflow-x:auto; }
+  .access-table { width:100%; border-collapse:collapse; font-size:12px; }
+  .access-table th { padding:10px 12px; border-bottom:1px solid var(--color-border); background:#F7FAF8; color:#7A8981; text-align:left; white-space:nowrap; }
+  .access-table td { padding:11px 12px; border-bottom:1px solid #EEF2EF; color:#425149; }
+  .access-status { padding:4px 7px; border-radius:999px; background:#EAF5EE; color:#28563D; font-size:10px; font-weight:750; }
+  .access-row-button,.access-primary,.access-pagination button,.access-dialog-actions button { border:1px solid var(--color-border); border-radius:7px; background:#fff; color:var(--color-primary-dark); padding:8px 10px; font:inherit; font-size:12px; cursor:pointer; }
+  .access-primary { border-color:var(--color-primary); background:var(--color-primary); color:#fff; }
+  .access-pagination { display:flex; align-items:center; justify-content:space-between; padding:12px 16px; color:var(--color-text-muted); font-size:12px; }
+  .access-pagination div { display:flex; gap:6px; }
+  .access-dialog { width:min(680px,calc(100vw - 28px)); border:0; border-radius:12px; padding:0; box-shadow:0 24px 70px rgba(16,45,37,.24); }
+  .access-dialog::backdrop { background:rgba(16,45,37,.45); }
+  .access-dialog-card { margin:0; padding:20px; }
+  .access-dialog-heading,.access-dialog-actions { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  .access-dialog-heading h2 { margin:4px 0 0; }
+  .access-dialog-heading button { border:0; background:transparent; font-size:24px; cursor:pointer; }
+  .access-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:18px 0; }
+  .access-form-grid label { display:grid; gap:6px; color:var(--color-text-muted); font-size:12px; }
+  .access-form-grid input,.access-form-grid select { height:40px; border:1px solid var(--color-border); border-radius:7px; padding:0 9px; font:inherit; }
+  .access-wide { grid-column:1/-1; }
+  .access-dialog-actions { justify-content:flex-end; }
+  @media(max-width:760px){ .access-stats{grid-template-columns:repeat(2,minmax(110px,1fr));} .access-directory-heading{align-items:flex-start;flex-direction:column;} .access-filters{width:100%;flex-wrap:wrap;} .access-filters input,.access-filters select{flex:1;min-width:140px;} .access-form-grid{grid-template-columns:1fr;} }
+</style>
