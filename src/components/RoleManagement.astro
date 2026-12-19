@@ -1,0 +1,748 @@
+---
+---
+
+<section class="role-management" aria-labelledby="role-management-title">
+  <header class="workspace-heading">
+    <div>
+      <p class="section-label">USER ACCESS &amp; PERMISSIONS</p>
+      <h1 id="role-management-title">Role Management</h1>
+      <p>Manage system roles and the users assigned to them.</p>
+    </div>
+    <button class="role-primary-button" type="button" data-create-role>Create custom role</button>
+  </header>
+
+  <p class="role-feedback" role="status" data-role-feedback hidden></p>
+  <section class="role-stat-grid" aria-label="Role summary" data-role-stats></section>
+
+  <section class="role-directory" aria-labelledby="role-directory-title">
+    <div class="role-directory-heading">
+      <div>
+        <h2 id="role-directory-title">Role directory</h2>
+        <p data-role-results>Loading roles…</p>
+      </div>
+      <div class="role-filters">
+        <label>
+          <span class="visually-hidden">Search roles</span>
+          <input type="search" placeholder="Search roles" data-role-search />
+        </label>
+        <label>
+          <span class="visually-hidden">Role type</span>
+          <select data-role-type-filter>
+            <option value="all">All role types</option>
+            <option value="system">System</option>
+            <option value="custom">Custom</option>
+          </select>
+        </label>
+        <label>
+          <span class="visually-hidden">Role status</span>
+          <select data-role-status-filter>
+            <option value="all">All statuses</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+        </label>
+        <label>
+          <span class="visually-hidden">Sort roles</span>
+          <select data-role-sort>
+            <option value="name">Name A–Z</option>
+            <option value="users">Most assigned users</option>
+            <option value="users-ascending">Fewest assigned users</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="role-table-scroll">
+      <table class="role-table">
+        <thead>
+          <tr>
+            <th scope="col">Role name</th>
+            <th scope="col">Type</th>
+            <th scope="col">Description</th>
+            <th scope="col">Assigned users</th>
+            <th scope="col">Status</th>
+            <th scope="col">Last updated</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody data-role-rows>
+          <tr><td colspan="7">Loading roles…</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="role-pagination">
+      <span data-role-page-label></span>
+      <div>
+        <button type="button" data-role-page="previous" disabled>Previous</button>
+        <button type="button" data-role-page="next" disabled>Next</button>
+      </div>
+    </div>
+  </section>
+</section>
+
+<dialog class="role-dialog" data-role-editor-dialog aria-labelledby="role-editor-title">
+  <form class="role-dialog-card" data-role-editor-form>
+    <div class="role-dialog-heading">
+      <div>
+        <p class="section-label">ROLE DETAILS</p>
+        <h2 id="role-editor-title" data-role-editor-title>Create custom role</h2>
+      </div>
+      <button type="button" class="role-icon-button" aria-label="Close" data-close-editor>×</button>
+    </div>
+    <label>Role name<input name="name" required minlength="2" maxlength="100" data-role-name /></label>
+    <label>Role slug<input name="slug" required pattern="[a-z][a-z0-9_]{1,63}" maxlength="64" data-role-slug /><small>Lowercase letters, numbers, and underscores.</small></label>
+    <label>Description<textarea name="description" rows="4" maxlength="500" data-role-description></textarea></label>
+    <p class="role-note">Permissions will be configured in the Permission Management stage.</p>
+    <p class="role-form-error" role="alert" data-role-form-error hidden></p>
+    <div class="role-dialog-actions">
+      <button type="button" class="role-secondary-button" data-close-editor>Cancel</button>
+      <button type="submit" class="role-primary-button" data-role-submit>Save role</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="role-dialog role-detail-dialog" data-role-detail-dialog aria-labelledby="role-detail-title">
+  <article class="role-dialog-card">
+    <div class="role-dialog-heading">
+      <div>
+        <p class="section-label">ROLE PROFILE</p>
+        <h2 id="role-detail-title" data-role-detail-name></h2>
+      </div>
+      <button type="button" class="role-icon-button" aria-label="Close" data-close-detail>×</button>
+    </div>
+    <div class="role-detail-meta">
+      <span>Slug <strong data-role-detail-slug></strong></span>
+      <span>Type <strong data-role-detail-type></strong></span>
+      <span>Status <strong data-role-detail-status></strong></span>
+      <span>Created <strong data-role-detail-created></strong></span>
+      <span>Last updated <strong data-role-detail-updated></strong></span>
+    </div>
+    <p class="role-detail-description" data-role-detail-description></p>
+    <div class="role-section-heading">
+      <h3>Permissions</h3>
+    </div>
+    <ul class="role-permission-list" data-role-detail-permissions></ul>
+    <div class="role-section-heading">
+      <div>
+        <h3>Assigned users</h3>
+        <p data-role-detail-users-count>Loading…</p>
+      </div>
+      <button type="button" class="role-secondary-button" data-assign-user>Assign user</button>
+    </div>
+    <p class="role-form-error" role="status" data-role-detail-error hidden></p>
+    <div class="role-table-scroll">
+      <table class="role-table role-user-table">
+        <thead><tr><th scope="col">Employee</th><th scope="col">Employee ID</th><th scope="col">Department</th><th scope="col">Designation</th><th scope="col">Account status</th><th scope="col">Profile</th></tr></thead>
+        <tbody data-role-detail-users></tbody>
+      </table>
+    </div>
+    <div class="role-dialog-actions role-detail-actions">
+      <button type="button" class="role-secondary-button" data-role-edit>Edit</button>
+      <button type="button" class="role-secondary-button" data-role-duplicate>Duplicate</button>
+      <button type="button" class="role-secondary-button" data-role-status-toggle></button>
+      <button type="button" class="role-danger-button" data-role-delete>Delete</button>
+      <button type="button" class="role-secondary-button" data-close-detail>Close</button>
+    </div>
+  </article>
+</dialog>
+
+<dialog class="role-dialog" data-role-assign-dialog aria-labelledby="role-assign-title">
+  <form class="role-dialog-card" data-role-assign-form>
+    <div class="role-dialog-heading">
+      <div>
+        <p class="section-label">USER ACCESS</p>
+        <h2 id="role-assign-title">Assign a role</h2>
+      </div>
+      <button type="button" class="role-icon-button" aria-label="Close" data-close-assign>×</button>
+    </div>
+    <label>Employee<select name="userId" required data-assign-user-select></select></label>
+    <label>Active role<select name="roleId" required data-assign-role-select></select></label>
+    <p class="role-note" data-assign-confirmation>Select an employee and role to review the change.</p>
+    <p class="role-form-error" role="alert" data-assign-error hidden></p>
+    <div class="role-dialog-actions">
+      <button type="button" class="role-secondary-button" data-close-assign>Cancel</button>
+      <button type="submit" class="role-primary-button">Confirm assignment</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="role-dialog" data-user-profile-dialog aria-labelledby="user-profile-title">
+  <article class="role-dialog-card">
+    <div class="role-dialog-heading">
+      <div>
+        <p class="section-label">EMPLOYEE PROFILE</p>
+        <h2 id="user-profile-title" data-profile-name></h2>
+      </div>
+      <button type="button" class="role-icon-button" aria-label="Close" data-close-user-profile>×</button>
+    </div>
+    <dl class="role-profile-fields">
+      <div><dt>Employee ID</dt><dd data-profile-employee-id></dd></div>
+      <div><dt>Email</dt><dd data-profile-email></dd></div>
+      <div><dt>Phone</dt><dd data-profile-phone></dd></div>
+      <div><dt>Department</dt><dd data-profile-department></dd></div>
+      <div><dt>Designation</dt><dd data-profile-designation></dd></div>
+      <div><dt>Account status</dt><dd data-profile-status></dd></div>
+      <div><dt>System role</dt><dd data-profile-role></dd></div>
+    </dl>
+  </article>
+</dialog>
+
+<script>
+  import { request } from '../scripts/api.js';
+  import { auth } from '../scripts/auth.js';
+  import { hasPermission } from '../scripts/permissions.js';
+
+  const $ = (selector) => document.querySelector(selector);
+  const $$ = (selector) => document.querySelectorAll(selector);
+  const roleRows = $('[data-role-rows]');
+  const roleStats = $('[data-role-stats]');
+  const feedback = $('[data-role-feedback]');
+  const editorDialog = $('[data-role-editor-dialog]');
+  const editorForm = $('[data-role-editor-form]');
+  const detailDialog = $('[data-role-detail-dialog]');
+  const assignDialog = $('[data-role-assign-dialog]');
+  const profileDialog = $('[data-user-profile-dialog]');
+  const pageSize = 10;
+
+  let roles = [];
+  let users = [];
+  let filteredRoles = [];
+  let activeRole = null;
+  let editorMode = 'create';
+  let sourceRole = null;
+  let page = 1;
+  let slugEdited = false;
+
+  function element(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text !== undefined && text !== null) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+
+  function actionButton(label, action, id, className = 'role-table-action') {
+    const node = element('button', label, className);
+    node.type = 'button';
+    node.dataset.roleAction = action;
+    node.dataset.roleId = id;
+    return node;
+  }
+
+  function displayDate(value) {
+    if (!value) return '—';
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString();
+  }
+
+  function showFeedback(message, isError = false) {
+    feedback.textContent = message;
+    feedback.dataset.error = String(isError);
+    feedback.hidden = !message;
+  }
+
+  function currentRoleName(user) {
+    return roles.find((role) => role.id === user.roleId)?.name || user.role || 'Unassigned';
+  }
+
+  function canDuplicateRole(role) {
+    return hasPermission('roles.create')
+      && !role.hasSensitivePermissions;
+  }
+
+  function renderStats() {
+    const counts = [
+      ['Total roles', roles.length],
+      ['System roles', roles.filter((role) => role.isSystemRole).length],
+      ['Custom roles', roles.filter((role) => !role.isSystemRole).length],
+      ['Active roles', roles.filter((role) => role.isActive).length],
+      ['Inactive roles', roles.filter((role) => !role.isActive).length],
+    ];
+    roleStats.replaceChildren(...counts.map(([label, count]) => {
+      const card = element('article', undefined, 'role-stat-card');
+      card.append(element('span', label), element('strong', String(count)));
+      return card;
+    }));
+  }
+
+  function applyFilters() {
+    const query = $('[data-role-search]').value.trim().toLowerCase();
+    const type = $('[data-role-type-filter]').value;
+    const status = $('[data-role-status-filter]').value;
+    const sort = $('[data-role-sort]').value;
+    filteredRoles = roles.filter((role) => {
+      const matchesQuery = !query
+        || role.name.toLowerCase().includes(query)
+        || role.slug.toLowerCase().includes(query)
+        || role.description.toLowerCase().includes(query);
+      const matchesType = type === 'all' || (type === 'system') === role.isSystemRole;
+      const matchesStatus = status === 'all' || (status === 'active') === role.isActive;
+      return matchesQuery && matchesType && matchesStatus;
+    });
+    filteredRoles.sort((left, right) => {
+      if (sort === 'users') return right.assignedUserCount - left.assignedUserCount || left.name.localeCompare(right.name);
+      if (sort === 'users-ascending') return left.assignedUserCount - right.assignedUserCount || left.name.localeCompare(right.name);
+      return left.name.localeCompare(right.name);
+    });
+    page = Math.min(page, Math.max(1, Math.ceil(filteredRoles.length / pageSize)));
+    renderRoles();
+  }
+
+  function renderRoles() {
+    const pageCount = Math.max(1, Math.ceil(filteredRoles.length / pageSize));
+    const start = (page - 1) * pageSize;
+    const pageRoles = filteredRoles.slice(start, start + pageSize);
+    const rows = pageRoles.map((role) => {
+      const row = element('tr');
+      const nameCell = element('td');
+      nameCell.append(actionButton(role.name, 'open', role.id, 'role-name-button'));
+      row.append(nameCell);
+      row.append(element('td', role.isSystemRole ? 'System' : 'Custom'));
+      row.append(element('td', role.description || '—', 'role-description-cell'));
+      row.append(element('td', String(role.assignedUserCount)));
+      const status = element('span', role.isActive ? 'Active' : 'Inactive', `role-status ${role.isActive ? 'is-active' : 'is-inactive'}`);
+      const statusCell = element('td');
+      statusCell.append(status);
+      row.append(statusCell);
+      row.append(element('td', displayDate(role.updatedAt)));
+      const actions = element('td', undefined, 'role-row-actions');
+      actions.append(actionButton('View', 'open', role.id));
+      if (canDuplicateRole(role)) actions.append(actionButton('Duplicate', 'duplicate', role.id));
+      row.append(actions);
+      return row;
+    });
+    if (!rows.length) {
+      const row = element('tr');
+      row.append(element('td', 'No roles match these filters.', 'role-empty-cell'));
+      row.firstElementChild.colSpan = 7;
+      rows.push(row);
+    }
+    roleRows.replaceChildren(...rows);
+    $('[data-role-results]').textContent = `${filteredRoles.length} role${filteredRoles.length === 1 ? '' : 's'} found`;
+    $('[data-role-page-label]').textContent = `Page ${page} of ${pageCount}`;
+    $('[data-role-page="previous"]').disabled = page <= 1;
+    $('[data-role-page="next"]').disabled = page >= pageCount;
+  }
+
+  async function loadData() {
+    try {
+      if (!auth.permissionsLoaded()) return;
+      const canViewUsers = hasPermission('users.view');
+      const [roleResult, userResult] = await Promise.all([
+        request('/roles'),
+        canViewUsers ? request('/users') : Promise.resolve({ data: { users: [] } }),
+      ]);
+      roles = roleResult.data.roles;
+      users = userResult.data.users;
+      $('[data-create-role]').hidden = !hasPermission('roles.create');
+      $('[data-assign-user]').hidden = !hasPermission('users.assign_role');
+      renderStats();
+      applyFilters();
+      showFeedback('');
+    } catch (error) {
+      roleRows.replaceChildren();
+      const row = element('tr');
+      row.append(element('td', error.message || 'Unable to load role management.', 'role-empty-cell'));
+      row.firstElementChild.colSpan = 7;
+      roleRows.append(row);
+      $('[data-role-results]').textContent = 'Roles could not be loaded';
+      showFeedback(error.message || 'Unable to load role management.', true);
+    }
+  }
+
+  function openEditor(mode, role = null) {
+    editorMode = mode;
+    slugEdited = mode !== 'create';
+    sourceRole = mode === 'create' ? null : role;
+    editorForm.reset();
+    $('[data-role-form-error]').hidden = true;
+    $('[data-role-editor-title]').textContent = mode === 'create'
+      ? 'Create custom role'
+      : mode === 'duplicate'
+        ? 'Duplicate role'
+        : 'Edit role';
+    const nameInput = $('[data-role-name]');
+    const slugInput = $('[data-role-slug]');
+    const descriptionInput = $('[data-role-description]');
+    nameInput.disabled = Boolean(mode === 'edit' && role?.isSystemRole);
+    slugInput.disabled = mode !== 'create' && mode !== 'duplicate';
+    nameInput.value = mode === 'create' ? '' : mode === 'duplicate' ? `${role.name} Copy` : role.name;
+    slugInput.value = mode === 'create' ? '' : mode === 'duplicate' ? createUniqueSlug(`${role.slug}_copy`) : role.slug;
+    descriptionInput.value = mode === 'create' ? '' : role.description || '';
+    editorDialog.showModal();
+  }
+
+  function createUniqueSlug(base) {
+    let slug = base.toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '');
+    if (!/^[a-z]/.test(slug)) slug = `role_${slug}`;
+    slug = slug.slice(0, 64);
+    let candidate = slug;
+    let suffix = 2;
+    while (roles.some((role) => role.slug === candidate)) {
+      const suffixText = `_${suffix}`;
+      candidate = `${slug.slice(0, 64 - suffixText.length)}${suffixText}`;
+      suffix += 1;
+    }
+    return candidate;
+  }
+
+  async function openRoleDetails(role) {
+    activeRole = role;
+    $('[data-role-detail-name]').textContent = role.name;
+    $('[data-role-detail-slug]').textContent = role.slug;
+    $('[data-role-detail-type]').textContent = role.isSystemRole ? 'Predefined system role' : 'Custom role';
+    $('[data-role-detail-status]').textContent = role.isActive ? 'Active' : 'Inactive';
+    $('[data-role-detail-created]').textContent = displayDate(role.createdAt);
+    $('[data-role-detail-updated]').textContent = displayDate(role.updatedAt);
+    $('[data-role-detail-description]').textContent = role.description || 'No description provided.';
+    const permissions = $('[data-role-detail-permissions]');
+    permissions.replaceChildren();
+    if (role.permissions.length) {
+      permissions.append(...role.permissions.map((permission) => element('li', permission)));
+    } else {
+      permissions.append(element('li', 'No permissions assigned.'));
+    }
+    $('[data-role-status-toggle]').textContent = role.isActive ? 'Deactivate' : 'Activate';
+    $('[data-role-status-toggle]').disabled = (role.isProtected || role.slug === 'super_admin') && role.isActive;
+    $('[data-role-edit]').hidden = !hasPermission('roles.edit');
+    $('[data-role-duplicate]').hidden = !canDuplicateRole(role);
+    $('[data-role-status-toggle]').hidden = !hasPermission('roles.activate');
+    $('[data-role-delete]').hidden = role.isSystemRole || !hasPermission('roles.delete');
+    $('[data-assign-user]').hidden = !hasPermission('users.assign_role');
+    $('[data-role-detail-error]').hidden = true;
+    $('[data-role-detail-users-count]').textContent = hasPermission('users.view')
+      ? 'Loading assigned users…'
+      : 'Assigned user details require user-view permission.';
+    $('[data-role-detail-users]').replaceChildren();
+    detailDialog.showModal();
+    if (!hasPermission('users.view')) return;
+    try {
+      const result = await request(`/roles/${role.id}/users`);
+      const assignedUsers = result.data.users;
+      $('[data-role-detail-users-count]').textContent = `${assignedUsers.length} assigned user${assignedUsers.length === 1 ? '' : 's'}`;
+      const rows = assignedUsers.map((user) => {
+        const row = element('tr');
+        row.append(element('td', user.fullName));
+        row.append(element('td', user.employeeId || '—'));
+        row.append(element('td', user.department || '—'));
+        row.append(element('td', user.designation || '—'));
+        row.append(element('td', user.accountStatus.replaceAll('_', ' ')));
+        const profileCell = element('td');
+        profileCell.append(actionButton('View profile', 'profile', user.id));
+        row.append(profileCell);
+        return row;
+      });
+      if (!rows.length) {
+        const row = element('tr');
+        row.append(element('td', 'No users are assigned to this role.', 'role-empty-cell'));
+        row.firstElementChild.colSpan = 6;
+        rows.push(row);
+      }
+      $('[data-role-detail-users]').replaceChildren(...rows);
+    } catch (error) {
+      $('[data-role-detail-users-count]').textContent = 'Assigned users unavailable';
+      $('[data-role-detail-error]').textContent = error.message || 'Unable to load assigned users.';
+      $('[data-role-detail-error]').hidden = false;
+    }
+  }
+
+  function openAssignmentDialog() {
+    const userSelect = $('[data-assign-user-select]');
+    const roleSelect = $('[data-assign-role-select]');
+    const currentUserId = auth.getUser()?.id;
+    const assignableUsers = users.filter((user) => user.id !== currentUserId);
+    userSelect.replaceChildren(...assignableUsers.map((user) => {
+      const option = element('option', `${user.fullName}${user.employeeId ? ` · ${user.employeeId}` : ''}`);
+      option.value = user.id;
+      return option;
+    }));
+    roleSelect.replaceChildren(...roles.filter((role) => role.isActive).map((role) => {
+      const option = element('option', role.name);
+      option.value = role.id;
+      return option;
+    }));
+    if (activeRole?.isActive) roleSelect.value = activeRole.id;
+    $('[data-assign-error]').hidden = true;
+    updateAssignmentConfirmation();
+    detailDialog.close();
+    assignDialog.showModal();
+  }
+
+  function updateAssignmentConfirmation() {
+    const user = users.find((item) => item.id === $('[data-assign-user-select]').value);
+    const role = roles.find((item) => item.id === $('[data-assign-role-select]').value);
+    const message = user && role
+      ? `Confirm changing ${user.fullName}'s role from ${currentRoleName(user)} to ${role.name}.`
+      : 'Select an employee and role to review the change.';
+    $('[data-assign-confirmation]').textContent = message;
+  }
+
+  async function viewUserProfile(userId) {
+    try {
+      const result = await request(`/users/${userId}`);
+      const user = result.data.user;
+      $('[data-profile-name]').textContent = user.fullName || user.name;
+      $('[data-profile-employee-id]').textContent = user.employeeId || '—';
+      $('[data-profile-email]').textContent = user.email || '—';
+      $('[data-profile-phone]').textContent = user.phone || '—';
+      $('[data-profile-department]').textContent = user.department || '—';
+      $('[data-profile-designation]').textContent = user.designation || '—';
+      $('[data-profile-status]').textContent = user.accountStatus.replaceAll('_', ' ');
+      $('[data-profile-role]').textContent = currentRoleName(user);
+      profileDialog.showModal();
+    } catch (error) {
+      $('[data-role-detail-error]').textContent = error.message || 'Unable to load employee profile.';
+      $('[data-role-detail-error]').hidden = false;
+    }
+  }
+
+  async function updateRoleStatus() {
+    const nextStatus = !activeRole.isActive;
+    if (!window.confirm(`${nextStatus ? 'Activate' : 'Deactivate'} ${activeRole.name}?`)) return;
+    try {
+      await request(`/roles/${activeRole.id}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ isActive: nextStatus }),
+      });
+      detailDialog.close();
+      showFeedback(`Role ${nextStatus ? 'activated' : 'deactivated'}.`);
+      await loadData();
+    } catch (error) {
+      $('[data-role-detail-error]').textContent = error.message || 'Unable to update role status.';
+      $('[data-role-detail-error]').hidden = false;
+    }
+  }
+
+  $('[data-create-role]').addEventListener('click', () => openEditor('create'));
+  $('[data-role-search]').addEventListener('input', () => { page = 1; applyFilters(); });
+  $$('[data-role-type-filter], [data-role-status-filter], [data-role-sort]').forEach((control) => {
+    control.addEventListener('change', () => { page = 1; applyFilters(); });
+  });
+  $('[data-role-page="previous"]').addEventListener('click', () => { page -= 1; renderRoles(); });
+  $('[data-role-page="next"]').addEventListener('click', () => { page += 1; renderRoles(); });
+  $('[data-role-name]').addEventListener('input', (event) => {
+    if (editorMode === 'create' && !slugEdited) {
+      $('[data-role-slug]').value = createUniqueSlug(event.currentTarget.value.toLowerCase().replace(/\s+/g, '_'));
+    }
+  });
+  $('[data-role-slug]').addEventListener('input', () => { slugEdited = true; });
+  $$('[data-close-editor]').forEach((button) => button.addEventListener('click', () => editorDialog.close()));
+  $$('[data-close-detail]').forEach((button) => button.addEventListener('click', () => detailDialog.close()));
+  $$('[data-close-assign]').forEach((button) => button.addEventListener('click', () => assignDialog.close()));
+  $('[data-close-user-profile]').addEventListener('click', () => profileDialog.close());
+
+  roleRows.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-role-action]');
+    if (!button) return;
+    const role = roles.find((item) => item.id === button.dataset.roleId);
+    if (!role) return;
+    if (button.dataset.roleAction === 'open') await openRoleDetails(role);
+    if (button.dataset.roleAction === 'duplicate') openEditor('duplicate', role);
+  });
+
+  $('[data-role-edit]').addEventListener('click', () => {
+    if (!activeRole) return;
+    detailDialog.close();
+    openEditor('edit', activeRole);
+  });
+  $('[data-role-duplicate]').addEventListener('click', () => {
+    if (!activeRole) return;
+    const role = activeRole;
+    detailDialog.close();
+    openEditor('duplicate', role);
+  });
+  $('[data-role-status-toggle]').addEventListener('click', updateRoleStatus);
+  $('[data-role-delete]').addEventListener('click', async () => {
+    if (!activeRole || !window.confirm(`Delete ${activeRole.name}? This cannot be undone.`)) return;
+    try {
+      await request(`/roles/${activeRole.id}`, { method: 'DELETE' });
+      detailDialog.close();
+      showFeedback('Custom role deleted.');
+      await loadData();
+    } catch (error) {
+      $('[data-role-detail-error]').textContent = error.message || 'Unable to delete role.';
+      $('[data-role-detail-error]').hidden = false;
+    }
+  });
+  $('[data-assign-user]').addEventListener('click', openAssignmentDialog);
+  $('[data-role-detail-users]').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-role-action="profile"]');
+    if (button) viewUserProfile(button.dataset.roleId);
+  });
+  $$('[data-assign-user-select], [data-assign-role-select]').forEach((control) => {
+    control.addEventListener('change', updateAssignmentConfirmation);
+  });
+
+  editorForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const name = $('[data-role-name]').value.trim();
+    const slug = $('[data-role-slug]').value.trim();
+    const description = $('[data-role-description]').value.trim();
+    const formError = $('[data-role-form-error]');
+    formError.hidden = true;
+    const submit = $('[data-role-submit]');
+    submit.disabled = true;
+    try {
+      if (editorMode === 'create') {
+        await request('/roles', { method: 'POST', body: JSON.stringify({ name, slug, description }) });
+      } else if (editorMode === 'duplicate') {
+        await request(`/roles/${sourceRole.id}/duplicate`, { method: 'POST', body: JSON.stringify({ name, slug }) });
+      } else {
+        const changes = { description };
+        if (!sourceRole?.isSystemRole) changes.name = name;
+        await request(`/roles/${sourceRole.id}`, { method: 'PATCH', body: JSON.stringify(changes) });
+      }
+      editorDialog.close();
+      showFeedback(editorMode === 'duplicate' ? 'Role duplicated.' : editorMode === 'create' ? 'Custom role created.' : 'Role updated.');
+      await loadData();
+    } catch (error) {
+      formError.textContent = error.message || 'Unable to save role.';
+      formError.hidden = false;
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
+  $('[data-role-assign-form]').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const user = users.find((item) => item.id === $('[data-assign-user-select]').value);
+    const role = roles.find((item) => item.id === $('[data-assign-role-select]').value);
+    if (!user || !role) return;
+    const message = `Change ${user.fullName}'s role from ${currentRoleName(user)} to ${role.name}?`;
+    if (!window.confirm(message)) return;
+    const button = event.currentTarget.querySelector('[type="submit"]');
+    button.disabled = true;
+    try {
+      await request(`/users/${user.id}/role`, {
+        method: 'PATCH',
+        body: JSON.stringify({ roleId: role.id }),
+      });
+      assignDialog.close();
+      showFeedback(`Assigned ${role.name} to ${user.fullName}.`);
+      await loadData();
+      const updatedRole = roles.find((item) => item.id === role.id);
+      if (updatedRole) await openRoleDetails(updatedRole);
+    } catch (error) {
+      const assignError = $('[data-assign-error]');
+      assignError.textContent = error.message || 'Unable to assign role.';
+      assignError.hidden = false;
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  function loadWhenAuthorized() {
+    if (hasPermission('roles.view')) loadData();
+  }
+  window.addEventListener('auth:permissions-ready', loadWhenAuthorized);
+  if (auth.permissionsLoaded()) loadWhenAuthorized();
+</script>
+
+<style is:global>
+  .role-management { display: grid; gap: 18px; }
+  .role-management > .workspace-heading { margin-bottom: 0; align-items: center; }
+  .role-primary-button, .role-secondary-button, .role-danger-button, .role-table-action, .role-pagination button {
+    min-height: 38px;
+    padding: 0 13px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--color-primary-dark);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .role-primary-button { border-color: var(--color-primary); background: var(--color-primary); color: #fff; }
+  .role-primary-button:hover { background: var(--color-primary-dark); }
+  .role-secondary-button:hover, .role-table-action:hover, .role-pagination button:not(:disabled):hover { background: #F2F6F3; }
+  .role-danger-button { border-color: #E8C8C4; color: #9B3B32; }
+  .role-danger-button:hover { background: #FFF4F2; }
+  .role-feedback { margin: 0; padding: 11px 14px; border: 1px solid #B9D8C8; border-radius: 8px; background: #F0F8F3; color: #245B49; font-size: 13px; }
+  .role-feedback[data-error="true"] { border-color: #F0C6C1; background: #FFF4F2; color: #9B3B32; }
+  .role-stat-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  .role-stat-card { display: grid; gap: 9px; padding: 17px; border: 1px solid var(--color-border); border-radius: 10px; background: #fff; box-shadow: 0 5px 16px rgba(36,51,45,.04); }
+  .role-stat-card span { color: var(--color-text-muted); font-size: 11px; }
+  .role-stat-card strong { color: var(--color-primary-dark); font-size: 25px; }
+  .role-directory { overflow: hidden; border: 1px solid var(--color-border); border-radius: 10px; background: #fff; box-shadow: 0 5px 16px rgba(36,51,45,.04); }
+  .role-directory-heading { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 18px; border-bottom: 1px solid var(--color-border); }
+  .role-directory-heading h2 { margin: 0; color: var(--color-primary-dark); font-size: 16px; }
+  .role-directory-heading p { margin: 5px 0 0; color: var(--color-text-muted); font-size: 12px; }
+  .role-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+  .role-filters input, .role-filters select, .role-dialog-card input, .role-dialog-card select, .role-dialog-card textarea {
+    min-height: 38px;
+    padding: 8px 10px;
+    border: 1px solid var(--color-border);
+    border-radius: 7px;
+    background: #fff;
+    color: var(--color-text);
+    font: inherit;
+    font-size: 12px;
+  }
+  .role-filters input { width: 180px; }
+  .role-filters select { max-width: 150px; }
+  .role-table-scroll { width: 100%; overflow-x: auto; }
+  .role-table { width: 100%; min-width: 850px; border-collapse: collapse; }
+  .role-table th, .role-table td { padding: 12px 14px; border-bottom: 1px solid #EDF1EE; text-align: left; vertical-align: middle; font-size: 12px; }
+  .role-table th { background: #FAFBFA; color: #66756E; font-size: 10px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+  .role-table tr:last-child td { border-bottom: 0; }
+  .role-description-cell { max-width: 280px; color: var(--color-text-muted); }
+  .role-status { display: inline-flex; padding: 5px 8px; border-radius: 999px; font-size: 10px; font-weight: 750; }
+  .role-status.is-active { background: #EAF5EE; color: #286044; }
+  .role-status.is-inactive { background: #F1F2F1; color: #66756E; }
+  .role-name-button { padding: 0; border: 0; background: transparent; color: var(--color-primary-dark); font: inherit; font-size: 12px; font-weight: 750; text-align: left; cursor: pointer; }
+  .role-name-button:hover { text-decoration: underline; }
+  .role-row-actions { display: flex; gap: 6px; white-space: nowrap; }
+  .role-table-action { min-height: 30px; padding: 0 8px; font-size: 10px; }
+  .role-empty-cell { padding: 28px !important; color: var(--color-text-muted); text-align: center !important; }
+  .role-pagination { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; border-top: 1px solid var(--color-border); color: var(--color-text-muted); font-size: 11px; }
+  .role-pagination div { display: flex; gap: 7px; }
+  .role-pagination button { min-height: 32px; }
+  .role-pagination button:disabled, .role-primary-button:disabled { opacity: .5; cursor: not-allowed; }
+  .role-dialog { width: min(680px, calc(100vw - 28px)); max-height: min(90vh, 900px); padding: 0; overflow: auto; border: 0; border-radius: 14px; color: var(--color-text); box-shadow: 0 24px 80px rgba(16,45,37,.28); }
+  .role-dialog::backdrop { background: rgba(16, 45, 37, .55); }
+  .role-dialog-card { display: grid; gap: 15px; padding: 24px; }
+  .role-dialog-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+  .role-dialog-heading .section-label { margin: 0 0 5px; color: var(--color-secondary); font-size: 9px; font-weight: 800; letter-spacing: .15em; }
+  .role-dialog-heading h2 { margin: 0; color: var(--color-primary-dark); font-size: 20px; }
+  .role-icon-button { width: 34px; height: 34px; border: 1px solid var(--color-border); border-radius: 7px; background: #fff; color: var(--color-text-muted); font-size: 22px; cursor: pointer; }
+  .role-dialog-card > label { display: grid; gap: 6px; color: #46574F; font-size: 12px; font-weight: 700; }
+  .role-dialog-card input, .role-dialog-card select, .role-dialog-card textarea { width: 100%; font-size: 13px; }
+  .role-dialog-card textarea { resize: vertical; }
+  .role-dialog-card small { color: var(--color-text-muted); font-size: 10px; font-weight: 400; }
+  .role-note { margin: 0; padding: 10px 12px; border-radius: 7px; background: #F3F6F3; color: #66756E; font-size: 11px; line-height: 1.5; }
+  .role-form-error { margin: 0; padding: 9px 11px; border-radius: 7px; background: #FFF4F2; color: #9B3B32; font-size: 12px; }
+  .role-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding-top: 5px; }
+  .role-detail-dialog { width: min(1000px, calc(100vw - 28px)); }
+  .role-detail-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--color-text-muted); font-size: 11px; }
+  .role-detail-meta strong { margin-left: 4px; color: var(--color-text); font-weight: 700; }
+  .role-detail-description { margin: 0; color: #59675F; font-size: 13px; line-height: 1.6; }
+  .role-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
+  .role-section-heading h3 { margin: 0; color: var(--color-primary-dark); font-size: 14px; }
+  .role-section-heading p { margin: 4px 0 0; color: var(--color-text-muted); font-size: 11px; }
+  .role-permission-list { display: flex; flex-wrap: wrap; gap: 7px; margin: 0; padding: 0; list-style: none; }
+  .role-permission-list li { padding: 6px 9px; border-radius: 6px; background: #F3F6F3; color: #59675F; font-size: 11px; }
+  .role-user-table { min-width: 700px; }
+  .role-profile-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; margin: 0; }
+  .role-profile-fields div { min-width: 0; }
+  .role-profile-fields dt { color: var(--color-text-muted); font-size: 10px; }
+  .role-profile-fields dd { margin: 4px 0 0; color: var(--color-text); font-size: 13px; overflow-wrap: anywhere; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  @media (max-width: 1050px) {
+    .role-stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .role-directory-heading { align-items: flex-start; flex-direction: column; }
+  }
+  @media (max-width: 680px) {
+    .role-management > .workspace-heading { align-items: flex-start; flex-direction: column; }
+    .role-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .role-filters { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+    .role-filters label, .role-filters input, .role-filters select { width: 100%; max-width: none; }
+    .role-dialog-card { padding: 18px; }
+    .role-dialog-actions { justify-content: stretch; }
+    .role-dialog-actions button { flex: 1 1 auto; }
+  }
+  @media (max-width: 420px) {
+    .role-stat-grid { grid-template-columns: 1fr; }
+    .role-profile-fields { grid-template-columns: 1fr; }
+    .role-pagination { align-items: flex-start; flex-direction: column; gap: 10px; }
+  }
+</style>

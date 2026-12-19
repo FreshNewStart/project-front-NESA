@@ -1,0 +1,463 @@
+<section class="permission-management" aria-labelledby="permission-management-title">
+  <header class="workspace-heading">
+    <div>
+      <p class="section-label">USER ACCESS &amp; PERMISSIONS</p>
+      <h1 id="permission-management-title">Permission Management</h1>
+      <p>Review the system permission catalogue and configure role access.</p>
+    </div>
+  </header>
+
+  <p class="permission-feedback" role="status" data-permission-feedback hidden></p>
+  <section class="permission-stats" aria-label="Permission overview" data-permission-stats>
+    <article><span>Total permissions</span><strong>—</strong></article>
+    <article><span>Application modules</span><strong>—</strong></article>
+    <article><span>System permissions</span><strong>—</strong></article>
+    <article><span>Active permissions</span><strong>—</strong></article>
+    <article><span>Roles with permissions</span><strong>—</strong></article>
+  </section>
+
+  <section class="permission-role-editor" aria-labelledby="permission-role-title">
+    <div class="permission-role-heading">
+      <div>
+        <h2 id="permission-role-title">Role permission assignments</h2>
+        <p data-permission-role-description>Select a role to view its current access.</p>
+      </div>
+      <label class="permission-role-select">
+        <span>Role</span>
+        <select data-permission-role-select aria-label="Select a role">
+          <option value="">Loading roles…</option>
+        </select>
+      </label>
+    </div>
+    <div class="permission-role-meta" data-permission-role-meta hidden></div>
+    <div class="permission-editor-actions">
+      <span data-permission-dirty-label></span>
+      <div>
+        <button type="button" class="permission-secondary" data-permission-cancel disabled>Cancel changes</button>
+        <button type="button" class="permission-primary" data-permission-save disabled>Save permissions</button>
+      </div>
+    </div>
+    <div class="permission-module-list" data-permission-modules>
+      <p>Loading permission registry…</p>
+    </div>
+  </section>
+
+  <section class="permission-compare" aria-labelledby="permission-compare-title">
+    <div>
+      <h2 id="permission-compare-title">Compare roles</h2>
+      <p>Select two or more roles to compare their permission assignments.</p>
+    </div>
+    <div class="permission-compare-controls">
+      <label><span class="visually-hidden">Roles to compare</span><select multiple size="4" data-permission-compare-roles></select></label>
+      <button type="button" class="permission-secondary" data-permission-compare>Compare selected roles</button>
+    </div>
+    <div class="permission-compare-results" data-permission-compare-results hidden></div>
+  </section>
+
+  <aside class="permission-detail" aria-live="polite" data-permission-detail hidden>
+    <h2 data-permission-detail-name></h2>
+    <dl>
+      <div><dt>Key</dt><dd data-permission-detail-key></dd></div>
+      <div><dt>Module</dt><dd data-permission-detail-module></dd></div>
+      <div><dt>Status</dt><dd data-permission-detail-status></dd></div>
+    </dl>
+    <p data-permission-detail-description></p>
+    <h3>Assigned roles</h3>
+    <ul data-permission-detail-roles></ul>
+  </aside>
+</section>
+
+<script>
+  import { auth } from '../scripts/auth.js';
+  import { request } from '../scripts/api.js';
+  import { hasPermission } from '../scripts/permissions.js';
+
+  const $ = (selector) => document.querySelector(selector);
+  const statsNode = $('[data-permission-stats]');
+  const roleSelect = $('[data-permission-role-select]');
+  const moduleList = $('[data-permission-modules]');
+  const feedback = $('[data-permission-feedback]');
+  const saveButton = $('[data-permission-save]');
+  const cancelButton = $('[data-permission-cancel]');
+  const compareResults = $('[data-permission-compare-results]');
+  let modules = [];
+  let roles = [];
+  let selectedRole = null;
+  let assignedKeys = new Set();
+  let draftKeys = new Set();
+  let unavailableKeys = [];
+  let preservedKeys = new Set();
+  let canEdit = false;
+
+  function node(tag, text, className) {
+    const element = document.createElement(tag);
+    if (text !== undefined) element.textContent = text;
+    if (className) element.className = className;
+    return element;
+  }
+
+  function showFeedback(message, isError = false) {
+    feedback.textContent = message;
+    feedback.dataset.error = String(isError);
+    feedback.hidden = !message;
+  }
+
+  function allPermissions() {
+    return modules.flatMap((item) => item.permissions);
+  }
+
+  function activeAssignedKeys(keys) {
+    const active = new Set(allPermissions().filter((item) => item.isActive).map((item) => item.key));
+    return new Set(keys.filter((key) => active.has(key)));
+  }
+
+  function hasDraftChanges() {
+    if (assignedKeys.size !== draftKeys.size) return true;
+    return [...assignedKeys].some((key) => !draftKeys.has(key));
+  }
+
+  function updateActions() {
+    const changed = hasDraftChanges();
+    const protectedRole = selectedRole?.slug === 'super_admin';
+    saveButton.disabled = !canEdit || !selectedRole || !changed || protectedRole;
+    cancelButton.disabled = !changed;
+    $('[data-permission-dirty-label]').textContent = changed ? 'Unsaved permission changes' : 'No unsaved changes';
+  }
+
+  function buildPermissionRow(permission) {
+    const row = node('article', undefined, 'permission-row');
+    const label = node('label', undefined, 'permission-choice');
+    const checkbox = node('input');
+    checkbox.type = 'checkbox';
+    checkbox.value = permission.key;
+    checkbox.dataset.permissionCheckbox = '';
+    checkbox.checked = draftKeys.has(permission.key) || preservedKeys.has(permission.key);
+    checkbox.disabled = !canEdit || !permission.isActive || selectedRole?.slug === 'super_admin';
+    const labelText = node('span', permission.name, 'permission-name');
+    const description = node('small', permission.description, 'permission-description');
+    label.append(checkbox, labelText, description);
+    row.append(label);
+    const detailButton = node('button', permission.key, 'permission-key-button');
+    detailButton.type = 'button';
+    detailButton.dataset.permissionDetailKey = permission.key;
+    row.append(detailButton);
+    if (!permission.isActive) row.dataset.inactive = 'true';
+    return row;
+  }
+
+  function renderModules() {
+    if (!modules.length) {
+      moduleList.replaceChildren(node('p', 'No permission registry data is available.'));
+      return;
+    }
+    const sections = modules.map((item) => {
+      const section = node('section', undefined, 'permission-module');
+      const heading = node('div', undefined, 'permission-module-heading');
+      const title = node('div');
+      title.append(node('h3', item.category), node('p', `${item.permissions.length} permissions · ${item.module}`));
+      const controls = node('div', undefined, 'permission-module-controls');
+      for (const [label, action] of [['Grant module', 'grant'], ['Revoke module', 'revoke']]) {
+        const button = node('button', label, 'permission-module-button');
+        button.type = 'button';
+        button.dataset.moduleAction = action;
+        button.dataset.moduleKey = item.module;
+        button.disabled = !canEdit || selectedRole?.slug === 'super_admin';
+        controls.append(button);
+      }
+      heading.append(title, controls);
+      section.append(heading);
+      const rows = node('div', undefined, 'permission-rows');
+      item.permissions.forEach((permission) => rows.append(buildPermissionRow(permission)));
+      section.append(rows);
+      return section;
+    });
+    if (unavailableKeys.length) {
+      const notice = node('p', `This role has ${unavailableKeys.length} unregistered permission assignment(s). They are preserved during saves and cannot authorize requests.`, 'permission-warning');
+      moduleList.replaceChildren(notice, ...sections);
+    } else {
+      moduleList.replaceChildren(...sections);
+    }
+    updateActions();
+  }
+
+  function renderStats(overview) {
+    const counts = [
+      ['Total permissions', overview.totalPermissions],
+      ['Application modules', overview.moduleCount],
+      ['System permissions', overview.systemPermissions],
+      ['Active permissions', overview.activePermissions],
+      ['Roles with permissions', overview.rolesWithPermissions],
+    ];
+    statsNode.replaceChildren(...counts.map(([label, count]) => {
+      const card = node('article');
+      card.append(node('span', label), node('strong', String(count)));
+      return card;
+    }));
+  }
+
+  function renderRoleOptions() {
+    const options = roles.map((role) => {
+      const option = node('option', `${role.name}${role.isSystemRole ? ' · System' : ' · Custom'}`);
+      option.value = role.id;
+      return option;
+    });
+    roleSelect.replaceChildren(node('option', 'Select a role'), ...options);
+    const compareSelect = $('[data-permission-compare-roles]');
+    compareSelect.replaceChildren(...roles.map((role) => {
+      const option = node('option', role.name);
+      option.value = role.id;
+      return option;
+    }));
+    if (roles.length) {
+      roleSelect.value = roles[0].id;
+      loadRole(roles[0].id);
+    }
+  }
+
+  async function loadRole(roleId) {
+    if (!roleId) return;
+    try {
+      const result = await request(`/permissions/roles/${roleId}`);
+      selectedRole = result.data.role;
+      unavailableKeys = result.data.unavailablePermissionKeys || [];
+      preservedKeys = new Set((result.data.assignedPermissionKeys || []).filter((key) => {
+        const permission = allPermissions().find((item) => item.key === key);
+        return !permission || !permission.isActive;
+      }));
+      assignedKeys = activeAssignedKeys(result.data.assignedPermissionKeys || []);
+      draftKeys = new Set(assignedKeys);
+      const meta = $('[data-permission-role-meta]');
+      meta.replaceChildren(
+        node('span', selectedRole.name),
+        node('span', selectedRole.isSystemRole ? 'Predefined system role' : 'Custom role'),
+        node('span', `${(result.data.assignedPermissionKeys || []).length} assigned permissions`),
+      );
+      meta.hidden = false;
+      $('[data-permission-role-description]').textContent = selectedRole.description || 'No role description provided.';
+      renderModules();
+      showFeedback('');
+    } catch (error) {
+      selectedRole = null;
+      moduleList.replaceChildren(node('p', error.message || 'Unable to load role permissions.'));
+      updateActions();
+      showFeedback(error.message || 'Unable to load role permissions.', true);
+    }
+  }
+
+  function setModulePermissions(moduleKey, shouldGrant) {
+    const module = modules.find((item) => item.module === moduleKey);
+    if (!module || !canEdit || selectedRole?.slug === 'super_admin') return;
+    for (const permission of module.permissions) {
+      if (!permission.isActive) continue;
+      if (shouldGrant) draftKeys.add(permission.key);
+      else draftKeys.delete(permission.key);
+    }
+    renderModules();
+  }
+
+  async function showPermissionDetails(key) {
+    try {
+      const result = await request(`/permissions/${encodeURIComponent(key)}/roles`);
+      const permission = result.data.permission;
+      const detail = $('[data-permission-detail]');
+      $('[data-permission-detail-name]').textContent = permission.name;
+      $('[data-permission-detail-key]').textContent = permission.key;
+      $('[data-permission-detail-module]').textContent = permission.module;
+      $('[data-permission-detail-status]').textContent = permission.isActive ? 'Active' : 'Inactive';
+      $('[data-permission-detail-description]').textContent = permission.description;
+      const roleList = $('[data-permission-detail-roles]');
+      const roleItems = permission.assignedRoles.map((role) => node('li', `${role.name}${role.isActive ? '' : ' (inactive role)'}`));
+      roleList.replaceChildren(...(roleItems.length ? roleItems : [node('li', 'Not assigned to any role.')]));
+      detail.hidden = false;
+    } catch (error) {
+      showFeedback(error.message || 'Unable to load permission details.', true);
+    }
+  }
+
+  function renderComparison(comparison) {
+    const sections = modules.map((module) => {
+      const section = node('section', undefined, 'permission-compare-module');
+      section.append(node('h3', module.category));
+      const table = node('table', undefined, 'permission-compare-table');
+      const head = node('thead');
+      const header = node('tr');
+      header.append(node('th', 'Permission'));
+      comparison.roles.forEach((role) => header.append(node('th', role.name)));
+      head.append(header);
+      const body = node('tbody');
+      for (const permission of module.permissions) {
+        const record = comparison.permissions.find((entry) => entry.key === permission.key);
+        const row = node('tr');
+        row.append(node('th', permission.name));
+        comparison.roles.forEach((role) => row.append(node('td', record?.assignedTo.includes(role.id) ? 'Yes' : 'No')));
+        body.append(row);
+      }
+      table.append(head, body);
+      section.append(table);
+      return section;
+    });
+    compareResults.replaceChildren(...sections);
+    compareResults.hidden = false;
+  }
+
+  async function loadData() {
+    try {
+      if (!auth.permissionsLoaded() || !hasPermission('permissions.view')) return;
+      canEdit = hasPermission('roles.assign_permissions');
+      $('.permission-compare').hidden = !hasPermission('roles.view');
+      const [overviewResult, permissionResult] = await Promise.all([
+        request('/permissions/overview'),
+        request('/permissions'),
+      ]);
+      renderStats(overviewResult.data);
+      modules = permissionResult.data.modules;
+      renderModules();
+      try {
+        const rolesResult = await request('/roles');
+        roles = rolesResult.data.roles;
+        renderRoleOptions();
+      } catch (error) {
+        roleSelect.replaceChildren(node('option', 'Role list unavailable'));
+        $('[data-permission-role-description]').textContent = error.message || 'Role viewing is not permitted for this account.';
+      }
+      if (!canEdit) showFeedback('You can view the permission registry but cannot change role assignments.');
+    } catch (error) {
+      moduleList.replaceChildren(node('p', error.message || 'Unable to load permission management.'));
+      showFeedback(error.message || 'Unable to load permission management.', true);
+    }
+  }
+
+  roleSelect.addEventListener('change', () => loadRole(roleSelect.value));
+  moduleList.addEventListener('change', (event) => {
+    const checkbox = event.target.closest('[data-permission-checkbox]');
+    if (!checkbox) return;
+    if (checkbox.checked) draftKeys.add(checkbox.value);
+    else draftKeys.delete(checkbox.value);
+    updateActions();
+  });
+  moduleList.addEventListener('click', (event) => {
+    const moduleButton = event.target.closest('[data-module-action]');
+    if (moduleButton) {
+      setModulePermissions(moduleButton.dataset.moduleKey, moduleButton.dataset.moduleAction === 'grant');
+      return;
+    }
+    const detailButton = event.target.closest('[data-permission-detail-key]');
+    if (detailButton) showPermissionDetails(detailButton.dataset.permissionDetailKey);
+  });
+  cancelButton.addEventListener('click', () => {
+    draftKeys = new Set(assignedKeys);
+    renderModules();
+  });
+  saveButton.addEventListener('click', async () => {
+    if (!selectedRole || !canEdit || !hasDraftChanges()) return;
+    const added = [...draftKeys].filter((key) => !assignedKeys.has(key));
+    const removed = [...assignedKeys].filter((key) => !draftKeys.has(key));
+    const message = `Save permission changes for ${selectedRole.name}?\n\nGrant: ${added.length}\nRevoke: ${removed.length}`;
+    if (!window.confirm(message)) return;
+    saveButton.disabled = true;
+    try {
+      await request(`/permissions/roles/${selectedRole.id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ permissions: [...draftKeys] }),
+      });
+      await loadRole(selectedRole.id);
+      showFeedback('Role permissions saved. Changes apply on the next API request.');
+    } catch (error) {
+      showFeedback(error.message || 'Unable to save role permissions.', true);
+    } finally {
+      updateActions();
+    }
+  });
+  $('[data-permission-compare]').addEventListener('click', async () => {
+    const roleIds = [...$('[data-permission-compare-roles]').selectedOptions].map((option) => option.value);
+    if (roleIds.length < 2 || roleIds.length > 5) {
+      showFeedback('Select between two and five roles to compare.', true);
+      return;
+    }
+    try {
+      const result = await request('/permissions/compare', {
+        method: 'POST',
+        body: JSON.stringify({ roleIds }),
+      });
+      renderComparison(result.data);
+      showFeedback('');
+    } catch (error) {
+      showFeedback(error.message || 'Unable to compare roles.', true);
+    }
+  });
+
+  function loadWhenAuthorized() {
+    if (hasPermission('permissions.view')) loadData();
+  }
+  window.addEventListener('auth:permissions-ready', loadWhenAuthorized);
+  if (auth.permissionsLoaded()) loadWhenAuthorized();
+</script>
+
+<style is:global>
+  .permission-management { display: grid; gap: 18px; }
+  .permission-management > .workspace-heading { margin: 0; }
+  .permission-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  .permission-stats article { display: grid; gap: 8px; padding: 16px; border: 1px solid var(--color-border); border-radius: 10px; background: #fff; }
+  .permission-stats span { color: var(--color-text-muted); font-size: 11px; }
+  .permission-stats strong { color: var(--color-primary-dark); font-size: 24px; }
+  .permission-feedback { margin: 0; padding: 11px 14px; border: 1px solid #B9D8C8; border-radius: 8px; background: #F0F8F3; color: #245B49; font-size: 13px; }
+  .permission-feedback[data-error="true"] { border-color: #F0C6C1; background: #FFF4F2; color: #9B3B32; }
+  .permission-role-editor, .permission-compare, .permission-detail { padding: 20px; border: 1px solid var(--color-border); border-radius: 10px; background: #fff; box-shadow: 0 5px 16px rgba(36,51,45,.04); }
+  .permission-role-heading, .permission-editor-actions, .permission-module-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .permission-role-heading h2, .permission-compare h2, .permission-detail h2 { margin: 0; color: var(--color-primary-dark); font-size: 18px; }
+  .permission-role-heading p, .permission-compare p { margin: 6px 0 0; color: var(--color-text-muted); font-size: 12px; }
+  .permission-role-select { display: grid; gap: 5px; min-width: min(280px, 100%); color: var(--color-text-muted); font-size: 11px; }
+  .permission-role-select select, .permission-compare select { min-height: 40px; padding: 8px 10px; border: 1px solid var(--color-border); border-radius: 7px; background: #fff; color: var(--color-text); font: inherit; }
+  .permission-role-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .permission-role-meta span { padding: 7px 10px; border-radius: 999px; background: #F2F6F3; color: #4E5F57; font-size: 11px; }
+  .permission-editor-actions { position: sticky; bottom: 0; z-index: 3; margin: 16px -20px 14px; padding: 12px 20px; border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); background: rgba(255,255,255,.96); color: var(--color-text-muted); font-size: 12px; }
+  .permission-editor-actions > div { display: flex; gap: 8px; }
+  .permission-primary, .permission-secondary, .permission-module-button { min-height: 36px; padding: 0 12px; border: 1px solid var(--color-border); border-radius: 7px; background: #fff; color: var(--color-primary-dark); font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .permission-primary { border-color: var(--color-primary); background: var(--color-primary); color: #fff; }
+  .permission-primary:disabled, .permission-secondary:disabled, .permission-module-button:disabled { opacity: .48; cursor: not-allowed; }
+  .permission-module-list { display: grid; gap: 14px; }
+  .permission-module { overflow: hidden; border: 1px solid var(--color-border); border-radius: 9px; }
+  .permission-module-heading { padding: 13px 15px; background: #F7F9F7; }
+  .permission-module-heading h3, .permission-compare-module h3 { margin: 0; color: var(--color-primary-dark); font-size: 14px; }
+  .permission-module-heading p { margin: 4px 0 0; color: var(--color-text-muted); font-size: 10px; }
+  .permission-module-controls { display: flex; gap: 6px; }
+  .permission-module-button { min-height: 31px; padding: 0 9px; }
+  .permission-rows { display: grid; }
+  .permission-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 11px 14px; border-top: 1px solid #EEF1EF; }
+  .permission-row[data-inactive="true"] { background: #FBF8F1; }
+  .permission-choice { display: grid; grid-template-columns: 18px minmax(0, 1fr); align-items: center; gap: 4px 10px; color: var(--color-text); cursor: pointer; }
+  .permission-choice input { grid-row: span 2; width: 16px; height: 16px; accent-color: var(--color-primary); }
+  .permission-name { font-size: 12px; font-weight: 700; }
+  .permission-description { grid-column: 2; color: var(--color-text-muted); font-size: 10px; }
+  .permission-key-button { padding: 5px 7px; border: 0; border-radius: 5px; background: #F2F6F3; color: var(--color-primary-dark); font: 11px ui-monospace, SFMono-Regular, Consolas, monospace; cursor: pointer; }
+  .permission-warning { margin: 0; padding: 10px 12px; border-radius: 7px; background: #FFF8E8; color: #765A15; font-size: 12px; }
+  .permission-compare { display: grid; gap: 14px; }
+  .permission-compare-controls { display: flex; align-items: end; gap: 10px; }
+  .permission-compare-controls label { flex: 1; }
+  .permission-compare-controls select { width: 100%; }
+  .permission-compare-results { display: grid; gap: 14px; overflow-x: auto; }
+  .permission-compare-module { min-width: 500px; }
+  .permission-compare-module h3 { margin-bottom: 8px; }
+  .permission-compare-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .permission-compare-table th, .permission-compare-table td { padding: 8px; border: 1px solid var(--color-border); text-align: left; }
+  .permission-compare-table thead { background: #F7F9F7; }
+  .permission-compare-table td { text-align: center; }
+  .permission-detail dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .permission-detail dl div { padding: 10px; border-radius: 7px; background: #F7F9F7; }
+  .permission-detail dt { color: var(--color-text-muted); font-size: 10px; }
+  .permission-detail dd { margin: 5px 0 0; color: var(--color-primary-dark); font-size: 12px; }
+  .permission-detail > p, .permission-detail li { color: var(--color-text-muted); font-size: 12px; }
+  @media (max-width: 850px) {
+    .permission-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .permission-role-heading { align-items: stretch; flex-direction: column; }
+  }
+  @media (max-width: 560px) {
+    .permission-stats { grid-template-columns: 1fr 1fr; }
+    .permission-role-editor, .permission-compare, .permission-detail { padding: 14px; }
+    .permission-editor-actions { align-items: stretch; flex-direction: column; margin-right: -14px; margin-left: -14px; padding-right: 14px; padding-left: 14px; }
+    .permission-editor-actions > div, .permission-compare-controls { align-items: stretch; flex-direction: column; }
+    .permission-row { grid-template-columns: minmax(0, 1fr); }
+    .permission-key-button { justify-self: start; margin-left: 28px; }
+    .permission-detail dl { grid-template-columns: 1fr; }
+  }
+</style>

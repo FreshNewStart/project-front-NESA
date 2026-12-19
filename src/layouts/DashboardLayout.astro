@@ -23,6 +23,7 @@ const { title = 'Dashboard' } = Astro.props;
       import { requireAuth } from '../scripts/guards.js';
       import { auth } from '../scripts/auth.js';
       import { route } from '../scripts/config.js';
+      import { hasAnyPermission } from '../scripts/permissions.js';
 
       const shell = document.querySelector('[data-app-shell]');
       const backdrop = document.querySelector('[data-sidebar-backdrop]');
@@ -117,6 +118,16 @@ const { title = 'Dashboard' } = Astro.props;
             avatarImage.hidden = true;
             avatarInitials.hidden = false;
           }
+
+          function applyNavigationPermissions() {
+            document.querySelectorAll('[data-required-permissions]').forEach((item) => {
+              const permissions = item.dataset.requiredPermissions.split(',').filter(Boolean);
+              item.hidden = !hasAnyPermission(permissions);
+            });
+            document.querySelectorAll('.nav-group').forEach((group) => {
+              group.hidden = !group.querySelector('.nav-item:not([hidden])');
+            });
+          }
         }
         if (profileError) profileError.hidden = true;
       }
@@ -140,7 +151,11 @@ const { title = 'Dashboard' } = Astro.props;
         try {
           await auth.getMe();
           const user = auth.getUser();
-          if (user) renderUserProfile(user);
+          if (user) {
+            renderUserProfile(user);
+            applyNavigationPermissions();
+            window.dispatchEvent(new Event('auth:permissions-ready'));
+          }
         } catch (error) {
           if (error?.status === 401) return;
           document.querySelectorAll('[data-user-name], [data-user-name-full]').forEach((element) => {
@@ -153,6 +168,7 @@ const { title = 'Dashboard' } = Astro.props;
             profileError.textContent = 'Unable to load your profile. Refresh to try again.';
             profileError.hidden = false;
           }
+          window.dispatchEvent(new Event('auth:permissions-error'));
         }
       }
 

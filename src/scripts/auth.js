@@ -3,6 +3,7 @@ import { request } from './api.js';
 let accessToken = null;
 let currentUser = null;
 let initializationPromise = null;
+let permissionsLoaded = false;
 
 export const auth = {
   getAccessToken: () => accessToken,
@@ -12,8 +13,10 @@ export const auth = {
   clearAccessToken() {
     accessToken = null;
     currentUser = null;
+    permissionsLoaded = false;
   },
   getUser: () => currentUser,
+  permissionsLoaded: () => permissionsLoaded,
   isAuthenticated: () => Boolean(accessToken && currentUser),
   hasRole(...roles) {
     return Boolean(currentUser && roles.includes(currentUser.role));
@@ -25,6 +28,7 @@ export const auth = {
     const result = await request('/auth/login', { method: 'POST', body: JSON.stringify(data), authenticated: false });
     accessToken = result.data.accessToken;
     currentUser = result.data.user;
+    permissionsLoaded = false;
     return result;
   },
   async logout() {
@@ -42,6 +46,7 @@ export const auth = {
     const result = await request('/auth/refresh', { method: 'POST', authenticated: false, retry: false });
     accessToken = result.data.accessToken;
     currentUser = result.data.user;
+    permissionsLoaded = false;
     return result;
   },
   async initialize() {
@@ -62,6 +67,7 @@ export const auth = {
   async getMe() {
     const result = await request('/auth/me');
     currentUser = result.data.user;
+    permissionsLoaded = true;
     return result;
   },
 };
