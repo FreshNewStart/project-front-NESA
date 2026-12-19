@@ -54,6 +54,11 @@ export async function request(path, options = {}) {
     }
   }
 
+  if (response.status === 401 && options.authenticated !== false) {
+    auth.clearAccessToken();
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event('auth:session-expired'));
+  }
+
   const contentType = response.headers.get('content-type') || '';
   const payload = contentType.includes('application/json') ? await response.json() : {};
   if (!response.ok) {

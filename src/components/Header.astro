@@ -8,3 +8,13 @@ const { eyebrow, title, text } = Astro.props;
   {text && <p class="hero-text">{text}</p>}
   <slot />
 </header>
+
+<style is:global>
+  .hero { padding: 72px 0 48px; max-width: 760px; }
+  .eyebrow { color: var(--primary); font-weight: 800; text-transform: uppercase; letter-spacing: .12em; }
+  .hero h1 { margin: 8px 0 16px; font-size: clamp(42px, 7vw, 72px); line-height: 1.02; letter-spacing: -.04em; }
+  .hero-text { color: var(--muted); font-size: 20px; line-height: 1.7; }
+  @media (max-width: 680px) {
+    .hero { padding-top: 48px; }
+  }
+</style>

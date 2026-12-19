@@ -28,10 +28,13 @@
 
     <div class="header-dropdown profile-dropdown">
       <button class="profile-button" type="button" aria-expanded="false" data-profile-toggle>
-        <span class="avatar" data-user-avatar>U</span>
+        <span class="avatar" data-user-avatar>
+          <span data-user-avatar-initials>U</span>
+          <img alt="" data-user-avatar-image hidden />
+        </span>
         <span class="profile-copy">
           <strong data-user-name>Loading...</strong>
-          <small data-user-role>Account</small>
+          <small data-user-role>Loading profile...</small>
         </span>
         <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
       </button>
@@ -39,13 +42,84 @@
         <div class="profile-summary">
           <strong data-user-name-full>User</strong>
           <span data-user-email></span>
+          <span data-user-designation-full></span>
+          <span data-user-department></span>
+          <span data-user-system-role></span>
         </div>
         <button type="button" class="profile-action" data-profile-action>Profile</button>
         <button type="button" class="profile-action" data-profile-action>Account settings</button>
         <div class="dropdown-divider"></div>
         <button type="button" class="profile-action sign-out" data-auth-link="logout">Sign out</button>
+        <span class="dropdown-error" role="status" data-profile-error hidden></span>
         <span class="dropdown-error" role="alert" data-auth-error hidden></span>
       </div>
     </div>
   </div>
 </header>
+
+<style is:global>
+  .app-header {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--header-height);
+    padding: 0 20px;
+    background: var(--color-primary);
+    color: #fff;
+    border-bottom: 3px solid var(--color-secondary);
+  }
+  .header-left, .header-actions, .company-brand, .profile-button { display: flex; align-items: center; }
+  .header-left { min-width: 0; }
+  .company-brand { gap: 11px; color: #fff; text-decoration: none; }
+  .company-logo { display: block; width: clamp(112px, 10vw, 138px); height: 60px; flex: 0 0 auto; object-fit: contain; object-position: left center; border-radius: 5px; }
+  .brand-copy { display: grid; line-height: 1.15; }
+  .brand-copy strong { font-size: 14px; letter-spacing: .04em; }
+  .brand-copy small { margin-top: 5px; color: #C9D5D0; font-size: 11px; }
+  .header-actions { gap: 8px; }
+  .header-dropdown { position: relative; }
+  .icon-button, .profile-button, .mobile-menu-button { border: 0; color: inherit; background: transparent; cursor: pointer; }
+  .icon-button { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; }
+  .icon-button:hover { background: rgba(255,255,255,.08); }
+  .icon-button svg { width: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .notification-dot { position: absolute; top: 8px; right: 8px; width: 7px; height: 7px; border: 2px solid var(--color-primary); border-radius: 50%; background: var(--color-secondary); }
+  .profile-button { gap: 9px; min-height: 48px; padding: 4px 7px; border-radius: 9px; text-align: left; }
+  .profile-button:hover { background: rgba(255,255,255,.08); }
+  .avatar { position: relative; display: grid; place-items: center; width: 36px; height: 36px; overflow: hidden; border-radius: 50%; background: var(--color-secondary); color: var(--color-primary-dark); font-size: 12px; font-weight: 800; }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .profile-copy { display: grid; min-width: 110px; line-height: 1.15; }
+  .profile-copy strong { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+  .profile-copy small { margin-top: 4px; color: #C9D5D0; font-size: 11px; text-transform: capitalize; }
+  .chevron { width: 16px; fill: none; stroke: #C9D5D0; stroke-width: 2; }
+  .mobile-menu-button { display: none; width: 40px; height: 40px; margin-right: 4px; }
+  .mobile-menu-button svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .dropdown-panel { position: absolute; top: calc(100% + 10px); right: 0; z-index: 50; width: 280px; overflow: hidden; border: 1px solid var(--color-border); border-radius: 10px; background: #fff; color: var(--color-text); box-shadow: 0 16px 36px rgba(16,45,37,.18); }
+  .dropdown-heading { display: flex; justify-content: space-between; padding: 13px 16px; border-bottom: 1px solid var(--color-border); font-size: 13px; }
+  .dropdown-heading span { color: var(--color-secondary); }
+  .notification-panel p { margin: 0; padding: 12px 16px; border-bottom: 1px solid var(--color-border); font-size: 12px; line-height: 1.45; }
+  .profile-summary { display: grid; gap: 4px; padding: 14px 16px; border-bottom: 1px solid var(--color-border); }
+  .profile-summary strong { font-size: 13px; }
+  .profile-summary span { color: var(--color-text-muted); font-size: 12px; }
+  .profile-action { width: 100%; min-height: 42px; padding: 0 16px; border: 0; background: #fff; color: var(--color-text); text-align: left; font: inherit; font-size: 13px; cursor: pointer; }
+  .profile-action:hover { background: #F4F7F5; }
+  .profile-action.sign-out { color: #9B3B32; }
+  .dropdown-divider { height: 1px; background: var(--color-border); }
+  .dropdown-error { display: block; padding: 10px 16px; color: #9B3B32; font-size: 12px; }
+  @media (max-width: 760px) {
+    .app-header { padding: 0 10px; }
+    .mobile-menu-button { display: grid; place-items: center; }
+    .brand-copy small { display: none; }
+    .brand-copy strong { font-size: 12px; }
+    .company-logo { width: clamp(82px, 20vw, 112px); height: 36px; }
+    .profile-copy, .profile-button .chevron { display: none; }
+    .profile-button { padding: 4px; }
+    .dropdown-panel { position: fixed; top: 62px; right: 8px; width: min(280px, calc(100vw - 16px)); }
+    .notification-panel { right: 54px; }
+  }
+  @media (max-width: 480px) {
+    .company-brand { gap: 7px; }
+    .brand-copy strong { max-width: 120px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  }
+</style>

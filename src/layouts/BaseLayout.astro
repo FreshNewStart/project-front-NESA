@@ -20,3 +20,27 @@ const { title = 'Boilerplate' } = Astro.props;
     <Footer />
   </body>
 </html>
+
+<style is:global>
+  body { display: flex; flex-direction: column; }
+  main { flex: 1; width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; padding-bottom: 64px; }
+  .card { padding: 24px; background: white; border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 8px 24px rgba(33, 43, 54, .05); }
+  .card h2, .card h3 { margin-top: 0; }
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--primary);
+    color: white;
+    text-decoration: none;
+    font-weight: 750;
+    cursor: pointer;
+  }
+  .button:hover { background: var(--primary-dark); }
+  .button.secondary { background: #eef2ff; color: var(--primary-dark); }
+</style>
