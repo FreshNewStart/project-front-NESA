@@ -86,7 +86,7 @@ a { color: var(--primary); }
 }
 
 :root {
-  --color-primary: #173D32;
+  --color-primary: #3a484b;
   --color-primary-dark: #102D25;
   --color-primary-light: #245B49;
   --color-secondary: #C5A04B;
@@ -138,17 +138,13 @@ a { color: var(--primary); }
 .header-left { min-width: 0; }
 .company-brand { gap: 11px; color: #fff; text-decoration: none; }
 .company-logo {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border: 1px solid rgba(224, 199, 127, .7);
-  border-radius: 9px;
-  background: rgba(255,255,255,.08);
-  color: var(--color-secondary-light);
-  font-family: Georgia, serif;
-  font-size: 24px;
-  font-weight: 700;
+  display: block;
+  width: clamp(112px, 10vw, 138px);
+  height: 44px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  object-position: left center;
+  border-radius: 5px;
 }
 .brand-copy { display: grid; line-height: 1.15; }
 .brand-copy strong { font-size: 14px; letter-spacing: .04em; }
@@ -392,7 +388,7 @@ a { color: var(--primary); }
   .mobile-menu-button { display: grid; place-items: center; }
   .brand-copy small { display: none; }
   .brand-copy strong { font-size: 12px; }
-  .company-logo { width: 34px; height: 34px; font-size: 20px; }
+  .company-logo { width: clamp(82px, 20vw, 112px); height: 36px; }
   .profile-copy, .profile-button .chevron { display: none; }
   .profile-button { padding: 4px; }
   .app-sidebar {
