@@ -95,6 +95,8 @@ import PermissionManagement from './PermissionManagement.astro';
   let userPage = 1;
   let userPages = 1;
   let searchTimer;
+  let loadPromise = null;
+  let initialized = false;
 
   function showTab(id) {
     tabs.forEach((tab) => {
@@ -106,6 +108,7 @@ import PermissionManagement from './PermissionManagement.astro';
   }
   tabs.forEach((tab) => tab.addEventListener('click', () => {
     showTab(tab.dataset.accessTab);
+    if (tab.dataset.accessTab === 'users') loadUserDirectory();
     if (tab.dataset.accessTab === 'login') loadLogin();
     if (tab.dataset.accessTab === 'activity') loadActivity();
   }));
@@ -120,13 +123,26 @@ import PermissionManagement from './PermissionManagement.astro';
   }
 
   async function loadUsers() {
-    if (!hasPermission('users.view')) return;
+    if (!auth.permissionsLoaded()) return false;
+    if (!hasPermission('users.view')) {
+      document.querySelector('[data-user-rows]').replaceChildren(
+        Object.assign(document.createElement('tr'), { innerHTML: '<td colspan="9">Access denied.</td>' }),
+      );
+      return false;
+    }
+    if (loadPromise) return loadPromise;
+
+    const rowsNode = document.querySelector('[data-user-rows]');
+    rowsNode.innerHTML = '<tr><td colspan="9">Loading users…</td></tr>';
+    feedback.hidden = true;
+
     const search = document.querySelector('[data-user-search]')?.value.trim();
     const accountStatus = document.querySelector('[data-user-status]')?.value;
     const params = new URLSearchParams({ page: String(userPage), limit: '25' });
     if (search) params.set('search', search);
     if (accountStatus) params.set('accountStatus', accountStatus);
-    try {
+    loadPromise = (async () => {
+      try {
       const [list, stats] = await Promise.all([
         request(`/users?${params}`),
         request('/users/stats'),
@@ -143,11 +159,26 @@ import PermissionManagement from './PermissionManagement.astro';
       });
       userPages = list.data.pagination.pages;
       document.querySelector('[data-user-page]').textContent = `Page ${list.data.pagination.page} of ${userPages}`;
+      return true;
     } catch (error) {
       feedback.textContent = error.message;
       feedback.dataset.error = 'true';
       feedback.hidden = false;
+      rowsNode.innerHTML = '<tr><td colspan="9">Unable to load users. Please try again.</td></tr>';
+      document.querySelector('[data-user-page]').textContent = '';
+      return false;
+    } finally {
+      loadPromise = null;
     }
+    })();
+    return loadPromise;
+  }
+
+  async function loadUserDirectory() {
+    if (!auth.permissionsLoaded()) return false;
+    if (!document.querySelector('[data-access-panel="users"]')) return false;
+    userPage = 1;
+    return loadUsers();
   }
 
   async function loadRolesForCreate() {
@@ -232,7 +263,7 @@ import PermissionManagement from './PermissionManagement.astro';
       feedback.textContent = 'User account created.';
       feedback.dataset.error = 'false';
       feedback.hidden = false;
-      loadUsers();
+      await loadUserDirectory();
     } catch (error) {
       const node = document.querySelector('[data-create-user-error]');
       node.textContent = error.message;
@@ -244,9 +275,36 @@ import PermissionManagement from './PermissionManagement.astro';
   document.querySelector('[data-activity-search]')?.addEventListener('input', () => loadActivity());
   document.querySelector('[data-activity-module]')?.addEventListener('input', () => loadActivity());
 
-  showTab('users');
-  loadUsers();
-  window.addEventListener('auth:permissions-ready', () => loadUsers());
+  function initializeUserDirectory() {
+    if (initialized) return;
+    initialized = true;
+    showTab('users');
+  }
+
+  function onDirectoryReady() {
+    if (!document.querySelector('[data-access-panel="users"]')) return;
+    const panel = document.querySelector('[data-access-panel="users"]');
+    if (panel.hidden) return;
+    if (!auth.permissionsLoaded()) return;
+    if (!hasPermission('users.view')) {
+      document.querySelector('[data-user-rows]').innerHTML = '<tr><td colspan="9">Access denied.</td></tr>';
+      document.querySelector('[data-user-page]').textContent = '';
+      return;
+    }
+    loadUserDirectory();
+  }
+
+  document.addEventListener('nesa:user-directory-open', onDirectoryReady);
+  window.addEventListener('auth:permissions-ready', onDirectoryReady);
+  window.addEventListener('astro:page-load', () => {
+    initializeUserDirectory();
+    onDirectoryReady();
+  });
+  initializeUserDirectory();
+  onDirectoryReady();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', onDirectoryReady, { once: true });
+  }
 </script>
 
 <style>

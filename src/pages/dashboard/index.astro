@@ -110,6 +110,9 @@ const modules = [
         else item.removeAttribute('aria-current');
       });
       if (updateHash) history.replaceState(null, '', `#${activeId}`);
+      if (activeId === 'user-access' && allowed) {
+        document.dispatchEvent(new CustomEvent('nesa:user-directory-open'));
+      }
       document.querySelector('[data-app-workspace]')?.scrollTo({ top: 0 });
       document.querySelector('[data-app-shell]')?.classList.remove('mobile-sidebar-open');
     }
