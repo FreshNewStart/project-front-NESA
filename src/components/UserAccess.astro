@@ -113,6 +113,11 @@ import PermissionManagement from './PermissionManagement.astro';
   function text(value) { return value === null || value === undefined || value === '' ? '—' : String(value); }
   function date(value) { return value ? new Date(value).toLocaleString() : '—'; }
   function status(value) { return String(value || '').replaceAll('_', ' ').replace(/\b\w/g, (char) => char.toUpperCase()); }
+  function escapeHtml(value) {
+    const node = document.createElement('span');
+    node.textContent = text(value);
+    return node.innerHTML;
+  }
 
   async function loadUsers() {
     if (!hasPermission('users.view')) return;
@@ -128,7 +133,7 @@ import PermissionManagement from './PermissionManagement.astro';
       ]);
       const rows = list.data.users.map((user) => {
         const row = document.createElement('tr');
-        row.innerHTML = `<td>${text(user.fullName)}</td><td>${text(user.employeeId)}</td><td>${text(user.email)}</td><td>${text(user.department)}</td><td>${text(user.designation)}</td><td>${text(user.roleName || user.roleSlug || user.role)}</td><td><span class="access-status">${status(user.accountStatus)}</span></td><td>${date(user.lastLogin)}</td><td><button type="button" class="access-row-button" data-user-profile="${user.id}">View</button></td>`;
+        row.innerHTML = `<td>${escapeHtml(user.fullName)}</td><td>${escapeHtml(user.employeeId)}</td><td>${escapeHtml(user.email)}</td><td>${escapeHtml(user.department)}</td><td>${escapeHtml(user.designation)}</td><td>${escapeHtml(user.roleName || user.roleSlug || user.role)}</td><td><span class="access-status">${escapeHtml(status(user.accountStatus))}</span></td><td>${escapeHtml(date(user.lastLogin))}</td><td><button type="button" class="access-row-button" data-user-profile="${escapeHtml(user.id)}">View</button></td>`;
         return row;
       });
       document.querySelector('[data-user-rows]').replaceChildren(...rows, ...(rows.length ? [] : [Object.assign(document.createElement('tr'), { innerHTML: '<td colspan="9">No users found.</td>' })]));
