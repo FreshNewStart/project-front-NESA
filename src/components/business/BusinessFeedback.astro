@@ -1,0 +1,14 @@
+---
+interface Props { kind?: 'info' | 'success' | 'warning' | 'error'; }
+const { kind = 'info' } = Astro.props;
+---
+<div class={`business-feedback feedback-${kind}`} role={kind === 'error' ? 'alert' : 'status'} data-business-feedback hidden>
+  <slot />
+</div>
+
+<style is:global>
+  .business-feedback { margin: 0; padding: 11px 13px; border: 1px solid var(--color-border); border-radius: 8px; background: #F5F8F6; color: #4E5F57; font-size: 12px; }
+  .feedback-success { border-color: #B8D9C7; background: #EFF8F3; color: #26624B; }
+  .feedback-warning { border-color: #E5D29A; background: #FFF8DF; color: #75621C; }
+  .feedback-error { border-color: #E9C1BC; background: #FFF1EF; color: #9B3B32; }
+</style>

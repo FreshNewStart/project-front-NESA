@@ -1,0 +1,18 @@
+---
+interface Props {
+  status: string;
+  label?: string;
+}
+const { status, label } = Astro.props;
+const normalized = status.toLowerCase().replace(/[\s_-]+/g, '-');
+---
+<span class={`business-status status-${normalized}`} data-business-status={status}>{label || status}</span>
+
+<style is:global>
+  .business-status { display: inline-flex; align-items: center; min-height: 24px; padding: 3px 8px; border-radius: 999px; background: #EEF2EF; color: #59675F; font-size: 10px; font-weight: 800; line-height: 1; text-transform: uppercase; letter-spacing: .04em; }
+  .status-draft, .status-pending, .status-under-review { background: #FFF7D8; color: #75621C; }
+  .status-submitted, .status-in-progress { background: #E7F0FA; color: #315F85; }
+  .status-approved, .status-completed, .status-active, .status-success { background: #E7F4EC; color: #26624B; }
+  .status-rejected, .status-cancelled, .status-archived, .status-error, .status-failure { background: #FFF0EE; color: #9B3B32; }
+  .status-on-hold, .status-warning { background: #FFF1DD; color: #8A5A21; }
+</style>

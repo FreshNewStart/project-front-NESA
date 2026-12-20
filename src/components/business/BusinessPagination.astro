@@ -1,0 +1,26 @@
+---
+interface Props { compact?: boolean; }
+const { compact = false } = Astro.props;
+---
+<nav class="business-pagination" aria-label="Pagination" data-business-pagination>
+  <button type="button" data-business-page="first" aria-label="First page">First</button>
+  <button type="button" data-business-page="previous" aria-label="Previous page">Previous</button>
+  <span data-business-page-label>Page 1</span>
+  <button type="button" data-business-page="next" aria-label="Next page">Next</button>
+  {!compact && <button type="button" data-business-page="last" aria-label="Last page">Last</button>}
+  <label class="business-page-size">Page size
+    <select data-business-page-size>
+      <option value="25">25</option>
+      <option value="50">50</option>
+      <option value="100">100</option>
+    </select>
+  </label>
+</nav>
+
+<style is:global>
+  .business-pagination { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; min-height: 52px; padding: 8px 12px; color: var(--color-text-muted); font-size: 12px; }
+  .business-pagination button { min-height: 34px; padding: 0 10px; border: 1px solid var(--color-border); border-radius: 7px; background: #fff; color: var(--color-primary-dark); font: inherit; cursor: pointer; }
+  .business-pagination button:disabled { cursor: not-allowed; opacity: .45; }
+  .business-page-size { display: inline-flex; align-items: center; gap: 6px; }
+  .business-page-size select { height: 34px; border: 1px solid var(--color-border); border-radius: 7px; background: #fff; }
+</style>

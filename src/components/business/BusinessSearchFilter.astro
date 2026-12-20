@@ -1,0 +1,18 @@
+---
+interface Props { searchPlaceholder?: string; }
+const { searchPlaceholder = 'Search records' } = Astro.props;
+---
+<form class="business-search-filter" data-business-search-filter>
+  <label class="business-search">
+    <span class="visually-hidden">Search</span>
+    <input type="search" placeholder={searchPlaceholder} data-business-search />
+  </label>
+  <slot />
+  <button type="button" class="business-clear-filter" data-business-clear-filters>Clear filters</button>
+</form>
+
+<style is:global>
+  .business-search-filter { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .business-search input, .business-search-filter select { height: 38px; min-width: 180px; border: 1px solid var(--color-border); border-radius: 8px; padding: 0 10px; background: #fff; color: var(--color-text); font: inherit; font-size: 12px; }
+  .business-clear-filter { height: 38px; border: 1px solid var(--color-border); border-radius: 8px; background: #fff; color: var(--color-primary-dark); font: inherit; font-size: 12px; cursor: pointer; }
+</style>
