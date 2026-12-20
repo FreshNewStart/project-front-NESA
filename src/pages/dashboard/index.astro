@@ -5,6 +5,7 @@ import ModulePlaceholder from '../../components/ModulePlaceholder.astro';
 import RoleManagement from '../../components/RoleManagement.astro';
 import PermissionManagement from '../../components/PermissionManagement.astro';
 import UserAccess from '../../components/UserAccess.astro';
+import CustomerManagement from '../../components/CustomerManagement.astro';
 
 const modules = [
   ['dashboard', 'Dashboard Overview', 'Company performance and operational overview'],
@@ -52,6 +53,8 @@ const modules = [
                             ? 'reports.view,reports.view_sales,reports.view_production,reports.view_inventory,reports.view_projects,reports.view_finance,reports.view_hr'
                             : id === 'settings'
                               ? 'settings.view'
+                              : id === 'customers-crm'
+                                ? <CustomerManagement />
                               : id === 'user-access'
                                 ? 'roles.view'
                                 : 'permissions.view'}
@@ -112,6 +115,9 @@ const modules = [
       if (updateHash) history.replaceState(null, '', `#${activeId}`);
       if (activeId === 'user-access' && allowed) {
         document.dispatchEvent(new CustomEvent('nesa:user-directory-open'));
+      }
+      if (activeId === 'customers-crm' && allowed) {
+        document.dispatchEvent(new CustomEvent('nesa:customer-module-open'));
       }
       document.querySelector('[data-app-workspace]')?.scrollTo({ top: 0 });
       document.querySelector('[data-app-shell]')?.classList.remove('mobile-sidebar-open');
