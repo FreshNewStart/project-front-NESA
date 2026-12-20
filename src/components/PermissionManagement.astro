@@ -88,6 +88,8 @@
   let unavailableKeys = [];
   let preservedKeys = new Set();
   let canEdit = false;
+  let permissionLoadPromise = null;
+  let permissionLifecycleInitialized = false;
 
   function node(tag, text, className) {
     const element = document.createElement(tag);
@@ -301,8 +303,16 @@
   }
 
   async function loadData() {
-    try {
-      if (!auth.permissionsLoaded() || !hasPermission('permissions.view')) return;
+    if (!auth.permissionsLoaded()) return false;
+    if (!hasPermission('permissions.view')) {
+      moduleList.replaceChildren(node('p', 'Access denied.'));
+      showFeedback('You do not have permission to view the permission registry.', true);
+      return false;
+    }
+    if (permissionLoadPromise) return permissionLoadPromise;
+    moduleList.replaceChildren(node('p', 'Loading permission registry…'));
+    permissionLoadPromise = (async () => {
+      try {
       canEdit = hasPermission('roles.assign_permissions');
       $('.permission-compare').hidden = !hasPermission('roles.view');
       const [overviewResult, permissionResult] = await Promise.all([
@@ -321,10 +331,16 @@
         $('[data-permission-role-description]').textContent = error.message || 'Role viewing is not permitted for this account.';
       }
       if (!canEdit) showFeedback('You can view the permission registry but cannot change role assignments.');
+      return true;
     } catch (error) {
       moduleList.replaceChildren(node('p', error.message || 'Unable to load permission management.'));
       showFeedback(error.message || 'Unable to load permission management.', true);
+      return false;
+    } finally {
+      permissionLoadPromise = null;
     }
+    })();
+    return permissionLoadPromise;
   }
 
   roleSelect.addEventListener('change', () => loadRole(roleSelect.value));
@@ -389,7 +405,18 @@
   function loadWhenAuthorized() {
     if (hasPermission('permissions.view')) loadData();
   }
+  function initializePermissionLifecycle() {
+    if (permissionLifecycleInitialized) return;
+    permissionLifecycleInitialized = true;
+  }
+  document.addEventListener('nesa:permission-management-open', loadWhenAuthorized);
+  window.addEventListener('astro:page-load', () => {
+    initializePermissionLifecycle();
+    loadWhenAuthorized();
+  });
   window.addEventListener('auth:permissions-ready', loadWhenAuthorized);
+  document.addEventListener('DOMContentLoaded', loadWhenAuthorized, { once: true });
+  initializePermissionLifecycle();
   if (auth.permissionsLoaded()) loadWhenAuthorized();
 </script>
 

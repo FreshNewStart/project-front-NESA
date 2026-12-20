@@ -212,6 +212,8 @@
   let sourceRole = null;
   let page = 1;
   let slugEdited = false;
+  let roleLoadPromise = null;
+  let roleLifecycleInitialized = false;
 
   function element(tag, text, className) {
     const node = document.createElement(tag);
@@ -324,20 +326,37 @@
   }
 
   async function loadData() {
-    try {
-      if (!auth.permissionsLoaded()) return;
+    if (!auth.permissionsLoaded()) return false;
+    if (!hasPermission('roles.view')) {
+      roleRows.replaceChildren();
+      const deniedRow = element('tr');
+      deniedRow.append(element('td', 'Access denied.', 'role-empty-cell'));
+      deniedRow.firstElementChild.colSpan = 7;
+      roleRows.append(deniedRow);
+      $('[data-role-results]').textContent = 'Role Management is unavailable';
+      return false;
+    }
+    if (roleLoadPromise) return roleLoadPromise;
+    roleRows.replaceChildren();
+    const loadingRow = element('tr');
+    loadingRow.append(element('td', 'Loading roles…', 'role-empty-cell'));
+    loadingRow.firstElementChild.colSpan = 7;
+    roleRows.append(loadingRow);
+    roleLoadPromise = (async () => {
+      try {
       const canViewUsers = hasPermission('users.view');
       const [roleResult, userResult] = await Promise.all([
         request('/roles'),
-        canViewUsers ? request('/users') : Promise.resolve({ data: { users: [] } }),
+        canViewUsers ? request('/users?page=1&limit=100') : Promise.resolve({ data: { users: [] } }),
       ]);
       roles = roleResult.data.roles;
-      users = userResult.data.users;
+      users = userResult.data.users || [];
       $('[data-create-role]').hidden = !hasPermission('roles.create');
       $('[data-assign-user]').hidden = !hasPermission('users.assign_role');
       renderStats();
       applyFilters();
       showFeedback('');
+      return true;
     } catch (error) {
       roleRows.replaceChildren();
       const row = element('tr');
@@ -346,7 +365,12 @@
       roleRows.append(row);
       $('[data-role-results]').textContent = 'Roles could not be loaded';
       showFeedback(error.message || 'Unable to load role management.', true);
+      return false;
+    } finally {
+      roleLoadPromise = null;
     }
+    })();
+    return roleLoadPromise;
   }
 
   function openEditor(mode, role = null) {
@@ -633,7 +657,18 @@
   function loadWhenAuthorized() {
     if (hasPermission('roles.view')) loadData();
   }
+  function initializeRoleLifecycle() {
+    if (roleLifecycleInitialized) return;
+    roleLifecycleInitialized = true;
+  }
+  document.addEventListener('nesa:role-management-open', loadWhenAuthorized);
+  window.addEventListener('astro:page-load', () => {
+    initializeRoleLifecycle();
+    loadWhenAuthorized();
+  });
   window.addEventListener('auth:permissions-ready', loadWhenAuthorized);
+  document.addEventListener('DOMContentLoaded', loadWhenAuthorized, { once: true });
+  initializeRoleLifecycle();
   if (auth.permissionsLoaded()) loadWhenAuthorized();
 </script>
 
