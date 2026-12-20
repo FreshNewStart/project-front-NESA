@@ -16,23 +16,26 @@
   <section class="customer-summary" data-customer-summary>
     <article><span>Total customers</span><strong data-customer-stat="total">—</strong></article>
     <article><span>Active</span><strong data-customer-stat="active">—</strong></article>
-    <article><span>Inactive</span><strong data-customer-stat="inactive">—</strong></article>
-    <article><span>On hold</span><strong data-customer-stat="onHold">—</strong></article>
-    <article><span>Archived</span><strong data-customer-stat="archived">—</strong></article>
+    <article><span>Individual</span><strong data-customer-stat="individuals">—</strong></article>
+    <article><span>Corporate</span><strong data-customer-stat="corporate">—</strong></article>
+    <article><span>New this month</span><strong data-customer-stat="newThisMonth">—</strong></article>
   </section>
 
   <section class="customer-directory">
     <div class="customer-toolbar">
       <label><span class="visually-hidden">Search customers</span><input type="search" placeholder="Search customers" data-customer-search /></label>
       <select data-customer-type><option value="">All types</option><option value="individual">Individual</option><option value="organisation">Organisation</option></select>
+      <select data-customer-category><option value="">All categories</option></select>
       <select data-customer-status><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="on_hold">On hold</option><option value="archived">Archived</option></select>
+      <select data-customer-manager><option value="">All account managers</option></select>
+      <select data-customer-sort aria-label="Sort customers"><option value="createdAt">Newest created</option><option value="displayName">Customer name</option><option value="customerReference">Reference</option><option value="registrationDate">Registration date</option><option value="accountStatus">Status</option></select>
       <input type="date" aria-label="Registered from" data-customer-from />
       <input type="date" aria-label="Registered to" data-customer-to />
       <button type="button" data-customer-clear>Clear filters</button>
     </div>
     <div class="customer-table-scroll">
       <table class="customer-table">
-        <thead><tr><th>Reference</th><th>Customer</th><th>Type</th><th>Category</th><th>Contact</th><th>Department</th><th>Manager</th><th>Status</th><th>Actions</th></tr></thead>
+        <thead><tr><th>Customer Reference</th><th>Customer Name</th><th>Customer Type</th><th>Category</th><th>Primary Contact</th><th>Phone</th><th>Email</th><th>Account Manager</th><th>Status</th><th>Date Created</th><th>Actions</th></tr></thead>
         <tbody data-customer-rows><tr><td colspan="9">Loading customers…</td></tr></tbody>
       </table>
     </div>
@@ -88,6 +91,43 @@
       <div><dt>Phone</dt><dd data-customer-profile-phone></dd></div>
       <div><dt>Department</dt><dd data-customer-profile-department></dd></div>
     </dl>
+    <nav class="customer-profile-tabs" aria-label="Customer profile sections">
+      <button type="button" class="active" data-customer-tab="overview">Overview</button>
+      <button type="button" data-customer-tab="contacts">Contact Persons</button>
+      <button type="button" data-customer-tab="addresses">Addresses</button>
+      <button type="button" data-customer-tab="notes">Notes</button>
+      <button type="button" data-customer-tab="communications">Communications</button>
+      <button type="button" data-customer-tab="activity">Activity</button>
+    </nav>
+    <section class="customer-profile-section" data-customer-profile-section="overview">
+      <p>Customer overview and stored account information.</p>
+      <div class="customer-profile-actions">
+        <button type="button" data-customer-edit hidden>Edit</button>
+        <button type="button" data-customer-archive hidden>Archive</button>
+        <button type="button" data-customer-restore hidden>Restore</button>
+        <button type="button" data-customer-assign hidden>Assign</button>
+      </div>
+    </section>
+    <section class="customer-profile-section" data-customer-profile-section="contacts" hidden>
+      <button type="button" data-customer-add-contact hidden>Add contact person</button>
+      <div data-customer-contact-list>Loading contact persons…</div>
+    </section>
+    <section class="customer-profile-section" data-customer-profile-section="addresses" hidden>
+      <button type="button" data-customer-add-address hidden>Add address</button>
+      <div data-customer-address-list>Loading addresses…</div>
+    </section>
+    <section class="customer-profile-section" data-customer-profile-section="notes" hidden>
+      <textarea rows="3" maxlength="5000" placeholder="Add an internal note" data-customer-note-input></textarea>
+      <button type="button" data-customer-add-note hidden>Add note</button>
+      <div data-customer-note-list>Loading notes…</div>
+    </section>
+    <section class="customer-profile-section" data-customer-profile-section="communications" hidden>
+      <button type="button" data-customer-add-communication hidden>Add communication</button>
+      <div data-customer-communication-list>Loading communications…</div>
+    </section>
+    <section class="customer-profile-section" data-customer-profile-section="activity" hidden>
+      <div data-customer-activity-list>Loading activity…</div>
+    </section>
     <section class="customer-related-state"><h3>Related records</h3><p>No quotations, orders, invoices or projects are implemented in this stage.</p></section>
   </article>
 </dialog>
@@ -104,6 +144,7 @@
   let pages = 1;
   let initialized = false;
   let searchTimer;
+  let currentCustomerId = null;
 
   function escapeHtml(value) {
     const node = document.createElement('span');
@@ -139,15 +180,21 @@
     const search = $('[data-customer-search]').value.trim();
     const type = $('[data-customer-type]').value;
     const status = $('[data-customer-status]').value;
+    const category = $('[data-customer-category]').value;
+    const manager = $('[data-customer-manager]').value;
+    const sort = $('[data-customer-sort]').value;
     const from = $('[data-customer-from]').value;
     const to = $('[data-customer-to]').value;
     if (search) params.set('search', search);
     if (type) params.set('customerType', type);
     if (status) params.set('status', status);
+    if (category) params.set('category', category);
+    if (manager) params.set('accountManager', manager);
+    if (sort) params.set('sort', sort);
     if (from) params.set('from', from);
     if (to) params.set('to', to);
     try {
-      $('[data-customer-rows]').innerHTML = '<tr><td colspan="9">Loading customers…</td></tr>';
+      $('[data-customer-rows]').innerHTML = '<tr><td colspan="11">Loading customers…</td></tr>';
       const result = await request(`/customers?${params}`);
       const customers = result.data.customers;
       pages = result.meta?.totalPages || 1;
@@ -155,12 +202,16 @@
       $('[data-customer-page="previous"]').disabled = page <= 1;
       $('[data-customer-page="next"]').disabled = page >= pages;
       if (!customers.length) {
-        $('[data-customer-rows]').innerHTML = '<tr><td colspan="9">No customers match the current access scope.</td></tr>';
+        $('[data-customer-rows]').innerHTML = '<tr><td colspan="11">No customers exist or match the current filters. <button type="button" data-customer-empty-add>Add Customer</button></td></tr>';
+        $('[data-customer-empty-add]')?.addEventListener('click', () => {
+          if (!hasPermission('customers.create')) return;
+          $('[data-customer-dialog]').showModal();
+        });
         return;
       }
       $('[data-customer-rows]').replaceChildren(...customers.map((customer) => {
         const row = document.createElement('tr');
-        row.innerHTML = `<td>${escapeHtml(customer.customerReference)}</td><td>${escapeHtml(customer.displayName)}</td><td>${escapeHtml(customer.customerType)}</td><td>${escapeHtml(customer.category)}</td><td>${escapeHtml(customer.primaryEmail || customer.mainEmail || customer.primaryPhone || customer.mainPhone)}</td><td>${escapeHtml(customer.department)}</td><td>—</td><td>${escapeHtml(customer.accountStatus)}</td><td><button type="button" data-customer-view="${escapeHtml(customer._id)}">View</button></td>`;
+        row.innerHTML = `<td>${escapeHtml(customer.customerReference)}</td><td>${escapeHtml(customer.displayName)}</td><td>${escapeHtml(customer.customerType)}</td><td>${escapeHtml(customer.category)}</td><td>${escapeHtml(customer.preferredName || customer.firstName || customer.registeredBusinessName || '—')}</td><td>${escapeHtml(customer.primaryPhone || customer.mainPhone)}</td><td>${escapeHtml(customer.primaryEmail || customer.mainEmail)}</td><td>${escapeHtml(customer.assignedAccountManager?.name)}</td><td>${escapeHtml(customer.accountStatus)}</td><td>${escapeHtml(customer.createdAt ? new Date(customer.createdAt).toLocaleDateString() : '—')}</td><td><button type="button" data-customer-view="${escapeHtml(customer._id)}">View</button></td>`;
         return row;
       }));
     } catch (error) {
@@ -172,7 +223,12 @@
   async function loadCategories() {
     try {
       const result = await request('/customers/categories');
+      const categoryFilter = $('[data-customer-category]');
       const select = $('[data-customer-category-field]');
+      categoryFilter.replaceChildren(
+        new Option('All categories', ''),
+        ...result.data.categories.filter((item) => item.isActive).map((item) => new Option(item.name, item.name)),
+      );
       select.replaceChildren(...result.data.categories.filter((item) => item.isActive).map((item) => {
         const option = document.createElement('option');
         option.value = item.name;
@@ -180,6 +236,18 @@
         option.textContent = item.name;
         return option;
       }));
+    } catch {}
+  }
+
+  async function loadManagers() {
+    if (!hasPermission('users.view')) return;
+    try {
+      const result = await request('/users?limit=100');
+      const select = $('[data-customer-manager]');
+      select.replaceChildren(
+        new Option('All account managers', ''),
+        ...result.data.users.map((user) => new Option(user.fullName || user.name, user.id)),
+      );
     } catch {}
   }
 
@@ -191,6 +259,7 @@
 
   async function openProfile(id) {
     try {
+      currentCustomerId = id;
       const result = await request(`/customers/${id}`);
       const customer = result.data.customer;
       $('[data-customer-profile-name]').textContent = customer.displayName;
@@ -201,11 +270,65 @@
       $('[data-customer-profile-email]').textContent = customer.primaryEmail || customer.mainEmail || '—';
       $('[data-customer-profile-phone]').textContent = customer.primaryPhone || customer.mainPhone || '—';
       $('[data-customer-profile-department]').textContent = customer.department || '—';
+      $('[data-customer-edit]').hidden = !hasPermission('customers.edit');
+      $('[data-customer-archive]').hidden = customer.isArchived || !hasPermission('customers.archive');
+      $('[data-customer-restore]').hidden = !customer.isArchived || !hasPermission('customers.restore');
+      $('[data-customer-assign]').hidden = !hasPermission('customers.reassign');
+      $('[data-customer-add-contact]').hidden = !hasPermission('customers.manage_contacts');
+      $('[data-customer-add-address]').hidden = !hasPermission('customers.manage_addresses');
+      $('[data-customer-add-note]').hidden = !hasPermission('customers.manage_notes');
+      $('[data-customer-add-communication]').hidden = !hasPermission('customers.manage_communications');
       $('[data-customer-profile-dialog]').showModal();
     } catch (error) {
       showFeedback(error.message, true);
     }
   }
+
+  async function loadProfileSection(section) {
+    if (!currentCustomerId) return;
+    const endpointMap = {
+      contacts: ['customers.view_contacts', `/customers/${currentCustomerId}/contacts`, 'contacts'],
+      addresses: ['customers.view_addresses', `/customers/${currentCustomerId}/addresses`, 'addresses'],
+      notes: ['customers.view_notes', `/customers/${currentCustomerId}/notes`, 'notes'],
+      communications: ['customers.view_communications', `/customers/${currentCustomerId}/communications`, 'communications'],
+      activity: ['customers.view', `/customers/${currentCustomerId}/activity`, 'events'],
+    };
+    const target = endpointMap[section];
+    if (!target || !hasPermission(target[0])) return;
+    try {
+      const result = await request(target[1]);
+      const values = result.data[target[2]] || [];
+      const node = $(`[data-customer-${section === 'activity' ? 'activity' : section === 'contacts' ? 'contact' : section === 'addresses' ? 'address' : section === 'notes' ? 'note' : 'communication'}-list`);
+      if (!node) return;
+      if (!values.length) {
+        node.textContent = section === 'activity' ? 'No customer activity recorded.' : `No ${section} recorded.`;
+        return;
+      }
+      if (section === 'activity') {
+        node.replaceChildren(...values.map((event) => {
+          const item = document.createElement('div');
+          item.textContent = `${event.description || event.action} — ${event.actorName || 'System'} — ${event.createdAt ? new Date(event.createdAt).toLocaleString() : ''}`;
+          return item;
+        }));
+      } else {
+        node.replaceChildren(...values.map((value) => {
+          const item = document.createElement('div');
+          item.textContent = value.fullName || value.label || value.content || value.subject || value.description || 'Record';
+          return item;
+        }));
+      }
+    } catch (error) {
+      showFeedback(error.message, true);
+    }
+  }
+
+  $$('[data-customer-tab]').forEach((button) => button.addEventListener('click', () => {
+    $$('[data-customer-tab]').forEach((tab) => tab.classList.toggle('active', tab === button));
+    $$('[data-customer-profile-section]').forEach((section) => {
+      section.hidden = section.dataset.customerProfileSection !== button.dataset.customerTab;
+    });
+    if (button.dataset.customerTab !== 'overview') loadProfileSection(button.dataset.customerTab);
+  }));
 
   $('[data-customer-create]').addEventListener('click', async () => {
     await loadCategories();
@@ -246,11 +369,14 @@
     clearTimeout(searchTimer);
     searchTimer = setTimeout(() => { page = 1; loadCustomers(); }, 300);
   });
-  $$('[data-customer-type], [data-customer-status], [data-customer-from], [data-customer-to]').forEach((control) => control.addEventListener('change', () => { page = 1; loadCustomers(); }));
+  $$('[data-customer-type], [data-customer-category], [data-customer-status], [data-customer-manager], [data-customer-sort], [data-customer-from], [data-customer-to]').forEach((control) => control.addEventListener('change', () => { page = 1; loadCustomers(); }));
   $('[data-customer-clear]').addEventListener('click', () => {
     $('[data-customer-search]').value = '';
     $('[data-customer-type]').value = '';
+    $('[data-customer-category]').value = '';
     $('[data-customer-status]').value = '';
+    $('[data-customer-manager]').value = '';
+    $('[data-customer-sort]').value = 'createdAt';
     $('[data-customer-from]').value = '';
     $('[data-customer-to]').value = '';
     page = 1;
@@ -261,6 +387,92 @@
   $('[data-customer-rows]').addEventListener('click', (event) => {
     const button = event.target.closest('[data-customer-view]');
     if (button) openProfile(button.dataset.customerView);
+  });
+  $('[data-customer-add-contact]').addEventListener('click', async () => {
+    const fullName = window.prompt('Contact person full name');
+    if (!fullName) return;
+    const email = window.prompt('Contact email (optional)') || '';
+    try {
+      await request(`/customers/${currentCustomerId}/contacts`, { method: 'POST', body: JSON.stringify({ fullName, email }) });
+      showFeedback('Contact person added.');
+      await loadProfileSection('contacts');
+    } catch (error) { showFeedback(error.message, true); }
+  });
+  $('[data-customer-add-address]').addEventListener('click', async () => {
+    const label = window.prompt('Address label');
+    if (!label) return;
+    const addressType = window.prompt('Address type: registered, physical, postal, billing, delivery, project or other', 'physical') || 'physical';
+    try {
+      await request(`/customers/${currentCustomerId}/addresses`, { method: 'POST', body: JSON.stringify({ label, addressType }) });
+      showFeedback('Address added.');
+      await loadProfileSection('addresses');
+    } catch (error) { showFeedback(error.message, true); }
+  });
+  $('[data-customer-add-note]').addEventListener('click', async () => {
+    const content = $('[data-customer-note-input]').value.trim();
+    if (!content) return;
+    try {
+      await request(`/customers/${currentCustomerId}/notes`, { method: 'POST', body: JSON.stringify({ content }) });
+      $('[data-customer-note-input]').value = '';
+      showFeedback('Internal note added.');
+      await loadProfileSection('notes');
+    } catch (error) { showFeedback(error.message, true); }
+  });
+  $('[data-customer-add-communication]').addEventListener('click', async () => {
+    const subject = window.prompt('Communication subject');
+    if (!subject) return;
+    const type = window.prompt('Communication type: phone, email, meeting, site_visit, letter, message or other', 'phone') || 'phone';
+    try {
+      await request(`/customers/${currentCustomerId}/communications`, {
+        method: 'POST',
+        body: JSON.stringify({ type, subject, occurredAt: new Date().toISOString(), outcome: 'other' }),
+      });
+      showFeedback('Communication recorded.');
+      await loadProfileSection('communications');
+    } catch (error) { showFeedback(error.message, true); }
+  });
+  $('[data-customer-archive]').addEventListener('click', async () => {
+    const reason = window.prompt('Archive reason');
+    if (reason === null) return;
+    try {
+      await request(`/customers/${currentCustomerId}/archive`, { method: 'POST', body: JSON.stringify({ reason }) });
+      showFeedback('Customer archived.');
+      await openProfile(currentCustomerId);
+      await loadCustomers();
+    } catch (error) { showFeedback(error.message, true); }
+  });
+  $('[data-customer-restore]').addEventListener('click', async () => {
+    try {
+      await request(`/customers/${currentCustomerId}/restore`, { method: 'POST', body: JSON.stringify({}) });
+      showFeedback('Customer restored.');
+      await openProfile(currentCustomerId);
+      await loadCustomers();
+    } catch (error) { showFeedback(error.message, true); }
+  });
+  $('[data-customer-edit]').addEventListener('click', async () => {
+    const name = window.prompt('Customer name');
+    if (!name) return;
+    try {
+      await request(`/customers/${currentCustomerId}`, { method: 'PATCH', body: JSON.stringify({ preferredName: name }) });
+      showFeedback('Customer updated.');
+      await openProfile(currentCustomerId);
+      await loadCustomers();
+    } catch (error) { showFeedback(error.message, true); }
+  });
+  $('[data-customer-assign]').addEventListener('click', async () => {
+    const accountManagerId = window.prompt('Account manager user ID');
+    if (!accountManagerId) return;
+    const department = window.prompt('Responsible department') || '';
+    const reason = window.prompt('Assignment reason') || '';
+    try {
+      await request(`/customers/${currentCustomerId}/assign`, {
+        method: 'POST',
+        body: JSON.stringify({ assignedAccountManager: accountManagerId, department, reason }),
+      });
+      showFeedback('Customer assigned.');
+      await openProfile(currentCustomerId);
+      await loadCustomers();
+    } catch (error) { showFeedback(error.message, true); }
   });
   $('[data-customer-export]').addEventListener('click', async () => {
     try {
@@ -287,6 +499,8 @@
     $('[data-customer-create]').hidden = !hasPermission('customers.create');
     $('[data-customer-export]').hidden = !(hasPermission('customers.export') || hasPermission('customers.export_reports'));
     updateCustomerType();
+    loadCategories();
+    loadManagers();
     loadCustomers();
     loadSummary();
   }
@@ -337,6 +551,14 @@
   .customer-related-state { padding: 12px; border-radius: 8px; background: #F7F9F8; }
   .customer-related-state h3 { margin: 0 0 6px; font-size: 13px; }
   .customer-related-state p { margin: 0; color: var(--color-text-muted); font-size: 12px; }
+  .customer-profile-tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--color-border); }
+  .customer-profile-tabs button { min-height: 38px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--color-text-muted); font: inherit; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+  .customer-profile-tabs button.active { border-bottom-color: var(--color-secondary); color: var(--color-primary); }
+  .customer-profile-section { display: grid; gap: 10px; min-height: 100px; color: var(--color-text-muted); font-size: 12px; }
+  .customer-profile-section[hidden] { display: none; }
+  .customer-profile-section textarea { width: 100%; border: 1px solid var(--color-border); border-radius: 8px; padding: 9px; font: inherit; }
+  .customer-profile-section button, .customer-profile-actions button { min-height: 36px; width: fit-content; border: 1px solid var(--color-border); border-radius: 8px; background: #fff; color: var(--color-primary-dark); padding: 0 12px; font: inherit; font-size: 12px; cursor: pointer; }
+  .customer-profile-actions { display: flex; flex-wrap: wrap; gap: 8px; }
   @media (max-width: 760px) {
     .customer-summary { grid-template-columns: repeat(2, minmax(0,1fr)); }
     .customer-form-grid, .customer-profile-fields { grid-template-columns: 1fr; }

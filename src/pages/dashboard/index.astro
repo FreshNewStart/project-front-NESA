@@ -53,8 +53,6 @@ const modules = [
                             ? 'reports.view,reports.view_sales,reports.view_production,reports.view_inventory,reports.view_projects,reports.view_finance,reports.view_hr'
                             : id === 'settings'
                               ? 'settings.view'
-                              : id === 'customers-crm'
-                                ? <CustomerManagement />
                               : id === 'user-access'
                                 ? 'roles.view'
                                 : 'permissions.view'}
@@ -70,6 +68,8 @@ const modules = [
             <DashboardOverview />
           </div>
         )
+        : id === 'customers-crm'
+          ? <div class="module-page"><CustomerManagement /></div>
         : id === 'user-access'
           ? <UserAccess />
           : id === 'permission-management'
