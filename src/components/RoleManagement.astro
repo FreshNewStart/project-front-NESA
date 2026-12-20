@@ -124,6 +124,14 @@
     <ul class="role-permission-list" data-role-detail-permissions></ul>
     <div class="role-section-heading">
       <div>
+        <h3>Data scopes</h3>
+        <p>Controls which records within authorised modules this role can access.</p>
+      </div>
+    </div>
+    <div class="role-data-scopes" data-role-data-scopes></div>
+    <button type="button" class="role-primary-button" data-role-data-scopes-save hidden>Save data scopes</button>
+    <div class="role-section-heading">
+      <div>
         <h3>Assigned users</h3>
         <p data-role-detail-users-count>Loading…</p>
       </div>
@@ -409,6 +417,50 @@
     return candidate;
   }
 
+  function renderDataScopes(role) {
+    const container = $('[data-role-data-scopes]');
+    const modules = [
+      ['customers', 'Customers'],
+      ['quotations', 'Quotations'],
+      ['orders', 'Orders'],
+      ['production', 'Production'],
+      ['inventory', 'Inventory'],
+      ['procurement', 'Procurement'],
+      ['projects', 'Projects'],
+      ['finance', 'Finance'],
+      ['staff', 'Staff & HR'],
+      ['sales', 'Sales'],
+      ['reports', 'Reports'],
+      ['users', 'Users'],
+      ['roles', 'Roles'],
+    ];
+    const configured = role.dataScopes || {};
+    const canConfigure = role.slug !== 'super_admin' && hasPermission('roles.assign_permissions');
+    const saveButton = $('[data-role-data-scopes-save]');
+    saveButton.hidden = !canConfigure;
+
+    container.replaceChildren(...modules.map(([module, label]) => {
+      const row = element('div', undefined, 'role-data-scope-row');
+      row.append(element('strong', label));
+      const choices = element('div', undefined, 'role-data-scope-choices');
+      const value = configured[module] || configured['*'];
+      const selected = Array.isArray(value) ? value : (value ? [value] : []);
+      for (const scope of ['own', 'assigned', 'department', 'all']) {
+        const labelNode = element('label');
+        const checkbox = element('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = selected.includes(scope);
+        checkbox.disabled = !canConfigure;
+        checkbox.dataset.dataScopeModule = module;
+        checkbox.dataset.dataScopeValue = scope;
+        labelNode.append(checkbox, element('span', scope));
+        choices.append(labelNode);
+      }
+      row.append(choices);
+      return row;
+    }));
+  }
+
   async function openRoleDetails(role) {
     activeRole = role;
     $('[data-role-detail-name]').textContent = role.name;
@@ -425,6 +477,7 @@
     } else {
       permissions.append(element('li', 'No permissions assigned.'));
     }
+    renderDataScopes(role);
     $('[data-role-status-toggle]').textContent = role.isActive ? 'Deactivate' : 'Activate';
     $('[data-role-status-toggle]').disabled = (role.isProtected || role.slug === 'super_admin') && role.isActive;
     $('[data-role-edit]').hidden = !hasPermission('roles.edit');
@@ -584,6 +637,29 @@
       await loadData();
     } catch (error) {
       $('[data-role-detail-error]').textContent = error.message || 'Unable to delete role.';
+      $('[data-role-detail-error]').hidden = false;
+    }
+  });
+  $('[data-role-data-scopes-save]').addEventListener('click', async () => {
+    if (!activeRole) return;
+    const dataScopes = {};
+    document.querySelectorAll('[data-data-scope-module]').forEach((checkbox) => {
+      if (!checkbox.checked) return;
+      const module = checkbox.dataset.dataScopeModule;
+      if (!dataScopes[module]) dataScopes[module] = [];
+      dataScopes[module].push(checkbox.dataset.dataScopeValue);
+    });
+    try {
+      const result = await request(`/roles/${activeRole.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ dataScopes }),
+      });
+      activeRole = result.data.role;
+      renderDataScopes(activeRole);
+      showFeedback('Role data scopes updated.');
+      await loadData();
+    } catch (error) {
+      $('[data-role-detail-error]').textContent = error.message || 'Unable to update data scopes.';
       $('[data-role-detail-error]').hidden = false;
     }
   });
@@ -756,6 +832,11 @@
   .role-section-heading p { margin: 4px 0 0; color: var(--color-text-muted); font-size: 11px; }
   .role-permission-list { display: flex; flex-wrap: wrap; gap: 7px; margin: 0; padding: 0; list-style: none; }
   .role-permission-list li { padding: 6px 9px; border-radius: 6px; background: #F3F6F3; color: #59675F; font-size: 11px; }
+  .role-data-scopes { display: grid; gap: 8px; }
+  .role-data-scope-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 12px; padding: 8px 10px; border: 1px solid var(--color-border); border-radius: 8px; }
+  .role-data-scope-row strong { color: var(--color-primary-dark); font-size: 12px; }
+  .role-data-scope-choices { display: flex; flex-wrap: wrap; gap: 10px; }
+  .role-data-scope-choices label { display: inline-flex; align-items: center; gap: 5px; color: #59675F; font-size: 11px; text-transform: capitalize; }
   .role-user-table { min-width: 700px; }
   .role-profile-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; margin: 0; }
   .role-profile-fields div { min-width: 0; }
