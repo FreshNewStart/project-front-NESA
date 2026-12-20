@@ -39,13 +39,14 @@ const groups = [
 <aside class="app-sidebar" data-app-sidebar>
   <nav class="sidebar-nav" aria-label="Application navigation">
     {groups.map((group) => (
-      <section class="nav-group">
+      <section class="nav-group" hidden>
         <h2 class="nav-group-label">{group.label}</h2>
         <div class="nav-group-items">
           {group.items.map((item) => (
             <a
               class={item.isChild ? 'nav-item nav-subitem' : 'nav-item'}
               href={`#${item.id}`}
+              hidden
               data-module={item.id}
               data-required-permissions={item.permissions.join(',')}
               data-tooltip={item.label}

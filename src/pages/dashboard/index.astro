@@ -119,7 +119,15 @@ const modules = [
 
     function getHashModule() {
       const id = window.location.hash.replace(/^#/, '');
-      return validIds.has(id) ? id : 'dashboard';
+      if (validIds.has(id)) return id;
+      if (!id) {
+        const firstAccessible = panels.find((panel) => {
+          const permissions = panel.dataset.requiredPermissions.split(',').filter(Boolean);
+          return auth.permissionsLoaded() && hasAnyPermission(permissions);
+        });
+        return firstAccessible?.dataset.modulePanel || 'dashboard';
+      }
+      return 'dashboard';
     }
 
     function showCurrentModule() {

@@ -110,6 +110,21 @@ import PermissionManagement from './PermissionManagement.astro';
     });
     panels.forEach((panel) => { panel.hidden = panel.dataset.accessPanel !== id; });
   }
+  function applyTabPermissions() {
+    const requiredByTab = {
+      users: ['users.view'],
+      roles: ['roles.view'],
+      permissions: ['permissions.view'],
+      login: ['audit.view'],
+      activity: ['audit.view'],
+    };
+    tabs.forEach((tab) => {
+      const required = requiredByTab[tab.dataset.accessTab] || [];
+      tab.hidden = !required.some((permission) => hasPermission(permission));
+    });
+    const visibleTab = tabs.find((tab) => !tab.hidden);
+    if (visibleTab) showTab(visibleTab.dataset.accessTab);
+  }
   tabs.forEach((tab) => tab.addEventListener('click', () => {
     showTab(tab.dataset.accessTab);
     if (tab.dataset.accessTab === 'users') loadUserDirectory();
@@ -296,12 +311,14 @@ import PermissionManagement from './PermissionManagement.astro';
   function initializeUserDirectory() {
     if (initialized) return;
     initialized = true;
-    showTab('users');
+    applyTabPermissions();
   }
 
   function onDirectoryReady() {
     if (!document.querySelector('[data-access-panel="users"]')) return;
     const panel = document.querySelector('[data-access-panel="users"]');
+    applyTabPermissions();
+    document.querySelector('[data-user-create]').hidden = !hasPermission('users.create');
     if (panel.hidden) return;
     if (!auth.permissionsLoaded()) return;
     if (!hasPermission('users.view')) {

@@ -28,7 +28,7 @@ export const auth = {
     const result = await request('/auth/login', { method: 'POST', body: JSON.stringify(data), authenticated: false });
     accessToken = result.data.accessToken;
     currentUser = result.data.user;
-    permissionsLoaded = false;
+    permissionsLoaded = true;
     return result;
   },
   async logout() {
@@ -46,7 +46,7 @@ export const auth = {
     const result = await request('/auth/refresh', { method: 'POST', authenticated: false, retry: false });
     accessToken = result.data.accessToken;
     currentUser = result.data.user;
-    permissionsLoaded = false;
+    permissionsLoaded = true;
     return result;
   },
   async initialize() {

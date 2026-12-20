@@ -3,7 +3,31 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import { route } from '../../scripts/config.js';
 ---
-<BaseLayout title="Unauthorized - Boilerplate">
-  <Header title="403 - Unauthorized" text="Your account does not have permission to view this page." />
-  <a class="button" href={route('dashboard/')}>Return to dashboard</a>
+<BaseLayout title="Unauthorized - NESA PNG">
+  <Header title="Access Denied" text="You do not have the required permission to access this page. Please contact your system administrator if you believe you should have access." />
+  <a class="button" data-return-link href={route('dashboard/')}>Return to an authorised page</a>
+  <button type="button" class="button" data-unauthorized-logout>Log out</button>
+  <script>
+    import { auth } from '../../scripts/auth.js';
+    import { route } from '../../scripts/config.js';
+    import { hasPermission } from '../../scripts/permissions.js';
+
+    async function init() {
+      await auth.initialize();
+      const returnLink = document.querySelector('[data-return-link]');
+      if (auth.isAuthenticated() && auth.permissionsLoaded() && hasPermission('dashboard.view')) {
+        returnLink?.setAttribute('href', route('dashboard/'));
+      } else if (auth.isAuthenticated()) {
+        returnLink?.setAttribute('href', route('dashboard/'));
+      } else {
+        returnLink?.setAttribute('href', route('login/'));
+        returnLink && (returnLink.textContent = 'Return to login');
+      }
+    }
+    document.querySelector('[data-unauthorized-logout]')?.addEventListener('click', async () => {
+      await auth.logout();
+      window.location.replace(route('login/'));
+    });
+    init();
+  </script>
 </BaseLayout>
