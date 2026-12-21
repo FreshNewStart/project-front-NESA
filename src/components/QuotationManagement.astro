@@ -1,0 +1,296 @@
+<section class="quotation-management" aria-label="Quotations and customer orders">
+  <header class="workspace-heading">
+    <div><p class="section-label">QUOTATIONS &amp; ORDERS</p><h1>Commercial Overview</h1><p>Create quotations and manage converted customer orders.</p></div>
+    <div class="quotation-actions">
+      <button type="button" class="quotation-primary" data-quotation-create hidden>New quotation</button>
+    </div>
+  </header>
+  <section class="quotation-summary">
+    <article><span>Total quotations</span><strong data-quotation-stat="total">—</strong></article>
+    <article><span>Pending approval</span><strong data-quotation-stat="submitted">—</strong></article>
+    <article><span>Approved</span><strong data-quotation-stat="approved">—</strong></article>
+    <article><span>Issued</span><strong data-quotation-stat="issued">—</strong></article>
+    <article><span>Accepted value</span><strong data-quotation-stat="acceptedValue">—</strong></article>
+  </section>
+  <nav class="quotation-tabs" aria-label="Quotations and orders sections">
+    <button type="button" class="active" data-quotation-tab="quotations">Quotations</button>
+    <button type="button" data-quotation-tab="orders">Customer Orders</button>
+    <button type="button" data-quotation-tab="work-orders">Work Orders</button>
+  </nav>
+  <section data-quotation-panel="quotations">
+    <div class="quotation-toolbar">
+      <input type="search" placeholder="Search quotations" data-quotation-search />
+      <select data-quotation-status><option value="">All statuses</option><option value="draft">Draft</option><option value="submitted">Submitted</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="issued">Issued</option><option value="accepted">Accepted</option><option value="converted">Converted</option></select>
+      <button type="button" data-quotation-clear>Clear</button>
+    </div>
+    <div class="quotation-table-scroll"><table class="quotation-table"><thead><tr><th>Quotation</th><th>Customer</th><th>Title</th><th>Status</th><th>Total</th><th>Date</th><th>Actions</th></tr></thead><tbody data-quotation-rows><tr><td colspan="7">Loading quotations…</td></tr></tbody></table></div>
+  </section>
+  <section data-quotation-panel="orders" hidden>
+    <div class="quotation-table-scroll"><table class="quotation-table"><thead><tr><th>Order</th><th>Quotation</th><th>Customer</th><th>Status</th><th>Total</th><th>Actions</th></tr></thead><tbody data-order-rows><tr><td colspan="6">Loading orders…</td></tr></tbody></table></div>
+  </section>
+  <section data-quotation-panel="work-orders" hidden>
+    <div class="quotation-table-scroll"><table class="quotation-table"><thead><tr><th>Work order</th><th>Title</th><th>Department</th><th>Status</th><th>Priority</th></tr></thead><tbody data-work-order-rows><tr><td colspan="5">Loading work orders…</td></tr></tbody></table></div>
+  </section>
+  <p class="quotation-feedback" role="status" data-quotation-feedback hidden></p>
+</section>
+
+<dialog class="quotation-dialog" data-quotation-dialog>
+  <form class="quotation-dialog-card" data-quotation-form>
+    <header><div><p class="section-label">NEW QUOTATION</p><h2>Create quotation</h2></div><button type="button" data-quotation-dialog-close aria-label="Close">×</button></header>
+    <div class="quotation-form-grid">
+      <label>Customer<select name="customerId" data-quotation-customer required><option value="">Select customer</option></select></label>
+      <label>Valid until<input name="validUntil" type="date" required /></label>
+      <label class="quotation-wide">Title<input name="title" maxlength="200" required /></label>
+      <label class="quotation-wide">Description<textarea name="description" maxlength="3000" rows="3"></textarea></label>
+      <label>Currency<input name="currency" value="PGK" maxlength="10" /></label>
+      <label>Pricing mode<select name="pricingMode"><option value="tax_exclusive">Tax exclusive</option><option value="tax_inclusive">Tax inclusive</option></select></label>
+      <label>Overall discount<input name="discount" type="number" min="0" step="0.01" value="0" /></label>
+      <label>Delivery charges<input name="deliveryCharges" type="number" min="0" step="0.01" value="0" /></label>
+    </div>
+    <fieldset class="quotation-lines"><legend>Line items</legend><div data-quotation-lines></div><button type="button" data-quotation-add-line>Add line item</button></fieldset>
+    <div class="quotation-totals"><span>Estimated total</span><strong data-quotation-total>PGK 0.00</strong></div>
+    <p class="quotation-form-error" data-quotation-form-error hidden></p>
+    <div class="quotation-dialog-actions"><button type="button" data-quotation-dialog-close>Cancel</button><button type="submit" class="quotation-primary">Save draft</button></div>
+  </form>
+</dialog>
+
+<script>
+  import { request } from '../scripts/api.js';
+  import { auth } from '../scripts/auth.js';
+  import { hasPermission } from '../scripts/permissions.js';
+  import { config } from '../scripts/config.js';
+
+  const $ = (selector) => document.querySelector(selector);
+  const $$ = (selector) => document.querySelectorAll(selector);
+  let quotationInitialized = false;
+  let searchTimer;
+
+  function text(value) { return value === null || value === undefined || value === '' ? '—' : String(value); }
+  function escapeHtml(value) { const node = document.createElement('span'); node.textContent = text(value); return node.innerHTML; }
+  function feedback(message, isError = false) { const node = $('[data-quotation-feedback]'); node.textContent = message; node.hidden = !message; node.dataset.error = String(isError); }
+
+  async function loadOverview() {
+    if (!hasPermission('quotations.view')) return;
+    try {
+      const result = await request('/quotations/reports/overview');
+      const report = result.data.report;
+      $('[data-quotation-stat="total"]').textContent = String(report.total);
+      $('[data-quotation-stat="submitted"]').textContent = String(report.submitted);
+      $('[data-quotation-stat="approved"]').textContent = String(report.approved);
+      $('[data-quotation-stat="issued"]').textContent = String(report.issued);
+      $('[data-quotation-stat="acceptedValue"]').textContent = `PGK ${Number(report.acceptedValue).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    } catch (error) { feedback(error.message, true); }
+  }
+
+  async function loadQuotations() {
+    const params = new URLSearchParams();
+    const search = $('[data-quotation-search]').value.trim();
+    const status = $('[data-quotation-status]').value;
+    if (search) params.set('search', search);
+    if (status) params.set('status', status);
+    try {
+      const result = await request(`/quotations?${params}`);
+      const rows = result.data.quotations.map((item) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `<td>${escapeHtml(item.quotationNumber)}</td><td>${escapeHtml(item.customerSnapshot?.displayName || item.customerId?.displayName)}</td><td>${escapeHtml(item.title)}</td><td>${escapeHtml(item.status)}</td><td>PGK ${Number(item.grandTotal || 0).toFixed(2)}</td><td>${escapeHtml(item.quotationDate ? new Date(item.quotationDate).toLocaleDateString() : '—')}</td><td><button type="button" data-quotation-submit="${escapeHtml(item._id)}" ${item.status !== 'draft' ? 'disabled' : ''}>Submit</button><button type="button" data-quotation-pdf="${escapeHtml(item._id)}">PDF</button>${item.status === 'issued' ? `<button type="button" data-quotation-accept="${escapeHtml(item._id)}">Accept</button>` : ''}${item.status === 'accepted' ? `<button type="button" data-quotation-convert="${escapeHtml(item._id)}">Convert</button>` : ''}</td>`;
+        return row;
+      });
+      $('[data-quotation-rows]').replaceChildren(...(rows.length ? rows : [Object.assign(document.createElement('tr'), { innerHTML: '<td colspan="7">No quotations found.</td>' })]));
+    } catch (error) {
+      $('[data-quotation-rows]').innerHTML = '<tr><td colspan="7">Unable to load quotations.</td></tr>';
+      feedback(error.message, true);
+    }
+  }
+
+  async function loadOrders() {
+    try {
+      const result = await request('/orders');
+      const rows = result.data.orders.map((item) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `<td>${escapeHtml(item.orderNumber)}</td><td>${escapeHtml(item.sourceQuotationNumber)}</td><td>${escapeHtml(item.customerSnapshot?.displayName)}</td><td>${escapeHtml(item.status)}</td><td>PGK ${Number(item.grandTotal || 0).toFixed(2)}</td><td><button type="button" data-order-work="${escapeHtml(item._id)}" ${item.status === 'cancelled' ? 'disabled' : ''}>Generate work order</button><button type="button" data-order-complete="${escapeHtml(item._id)}" ${item.status === 'completed' || item.status === 'cancelled' ? 'disabled' : ''}>Complete</button></td>`;
+        return row;
+      });
+      $('[data-order-rows]').replaceChildren(...(rows.length ? rows : [Object.assign(document.createElement('tr'), { innerHTML: '<td colspan="6">No customer orders found.</td>' })]));
+    } catch (error) { $('[data-order-rows]').innerHTML = '<tr><td colspan="6">Unable to load orders.</td></tr>'; }
+  }
+
+  async function loadWorkOrders() {
+    try {
+      const result = await request('/work-orders');
+      const rows = result.data.workOrders.map((item) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `<td>${escapeHtml(item.workOrderNumber)}</td><td>${escapeHtml(item.title)}</td><td>${escapeHtml(item.assignedDepartment)}</td><td>${escapeHtml(item.status)}</td><td>${escapeHtml(item.priority)}</td>`;
+        return row;
+      });
+      $('[data-work-order-rows]').replaceChildren(...(rows.length ? rows : [Object.assign(document.createElement('tr'), { innerHTML: '<td colspan="5">No work orders found.</td>' })]));
+    } catch (error) { $('[data-work-order-rows]').innerHTML = '<tr><td colspan="5">Unable to load work orders.</td></tr>'; }
+  }
+
+  function addLineItem() {
+    const index = $('[data-quotation-lines]').children.length;
+    const row = document.createElement('div');
+    row.className = 'quotation-line';
+    row.innerHTML = `<select name="itemType" aria-label="Item type"><option value="custom">Custom</option><option value="product">Product</option><option value="service">Service</option></select><input name="description" placeholder="Description" required /><input name="quantity" type="number" min="0" step="0.01" value="1" aria-label="Quantity" /><input name="unitPrice" type="number" min="0" step="0.01" value="0" aria-label="Unit price" /><select name="discountType"><option value="none">No discount</option><option value="percentage">Percent</option><option value="fixed">Fixed</option></select><input name="discountValue" type="number" min="0" step="0.01" value="0" aria-label="Discount" /><label><input name="taxable" type="checkbox" checked /> GST</label><button type="button" data-remove-line aria-label="Remove line">×</button>`;
+    row.dataset.lineIndex = String(index);
+    $('[data-quotation-lines]').append(row);
+  }
+
+  function calculateEstimate() {
+    let subtotal = 0;
+    document.querySelectorAll('.quotation-line').forEach((line) => {
+      const quantity = Number(line.querySelector('[name="quantity"]').value || 0);
+      const price = Number(line.querySelector('[name="unitPrice"]').value || 0);
+      const gross = quantity * price;
+      const discountType = line.querySelector('[name="discountType"]').value;
+      const discountValue = Number(line.querySelector('[name="discountValue"]').value || 0);
+      const discount = discountType === 'percentage' ? gross * discountValue / 100 : discountType === 'fixed' ? discountValue : 0;
+      const net = Math.max(0, gross - discount);
+      const taxable = line.querySelector('[name="taxable"]').checked;
+      subtotal += net + (taxable ? net * 0.1 : 0);
+    });
+    subtotal = Math.max(0, subtotal - Number($('[name="discount"]')?.value || 0));
+    subtotal += Number($('[name="deliveryCharges"]')?.value || 0);
+    $('[data-quotation-total]').textContent = `PGK ${subtotal.toFixed(2)}`;
+  }
+
+  async function loadCustomers() {
+    const result = await request('/customers?limit=100');
+    const select = $('[data-quotation-customer]');
+    select.replaceChildren(new Option('Select customer', ''), ...result.data.customers.map((customer) => new Option(`${customer.customerReference} - ${customer.displayName}`, customer._id)));
+  }
+
+  $('[data-quotation-create]').addEventListener('click', async () => { await loadCustomers(); $('[data-quotation-dialog]').showModal(); });
+  $('[data-quotation-dialog-close]').addEventListener?.('click', () => $('[data-quotation-dialog]').close());
+  $$('[data-quotation-dialog-close]').forEach((button) => button.addEventListener('click', () => $('[data-quotation-dialog]').close()));
+  $('[data-quotation-add-line]').addEventListener('click', addLineItem);
+  $('[data-quotation-lines]').addEventListener('click', (event) => { if (event.target.closest('[data-remove-line]')) event.target.closest('.quotation-line').remove(); });
+  $('[data-quotation-lines]').addEventListener('input', calculateEstimate);
+  $('[data-quotation-form]').addEventListener('input', calculateEstimate);
+  $('[data-quotation-form]').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const lines = [...document.querySelectorAll('.quotation-line')].map((line) => ({
+      itemType: line.querySelector('[name="itemType"]').value,
+      description: line.querySelector('[name="description"]').value,
+      quantity: Number(line.querySelector('[name="quantity"]').value),
+      unitOfMeasure: 'Each',
+      unitPrice: Number(line.querySelector('[name="unitPrice"]').value),
+      discountType: line.querySelector('[name="discountType"]').value,
+      discountValue: Number(line.querySelector('[name="discountValue"]').value),
+      taxable: line.querySelector('[name="taxable"]').checked,
+    }));
+    const form = new FormData(event.currentTarget);
+    const body = Object.fromEntries([...form.entries()].filter(([, value]) => String(value).trim()));
+    body.lineItems = lines;
+    body.discount = Number(body.discount || 0);
+    body.deliveryCharges = Number(body.deliveryCharges || 0);
+    try {
+      await request('/quotations', { method: 'POST', body: JSON.stringify(body) });
+      $('[data-quotation-dialog]').close();
+      feedback('Quotation draft created.');
+      await loadQuotations();
+      await loadOverview();
+    } catch (error) { $('[data-quotation-form-error]').textContent = error.message; $('[data-quotation-form-error]').hidden = false; }
+  });
+  $('[data-quotation-rows]').addEventListener('click', async (event) => {
+    const submit = event.target.closest('[data-quotation-submit]');
+    const convert = event.target.closest('[data-quotation-convert]');
+    const pdf = event.target.closest('[data-quotation-pdf]');
+    const accept = event.target.closest('[data-quotation-accept]');
+    if (submit) {
+      try { await request(`/quotations/${submit.dataset.quotationSubmit}/submit`, { method: 'POST', body: '{}' }); feedback('Quotation submitted.'); await loadQuotations(); await loadOverview(); } catch (error) { feedback(error.message, true); }
+    }
+    if (convert) {
+      try { await request(`/quotations/${convert.dataset.quotationConvert}/convert-to-order`, { method: 'POST', body: '{}' }); feedback('Customer order created.'); await loadOrders(); } catch (error) { feedback(error.message, true); }
+    }
+    if (pdf) {
+      try {
+        const response = await fetch(`${config.apiUrl}${config.apiBasePath}/quotations/${pdf.dataset.quotationPdf}/pdf`, { headers: { Authorization: `Bearer ${auth.getAccessToken()}` }, credentials: 'include' });
+        if (!response.ok) throw new Error('Unable to generate quotation PDF');
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        window.open(url, '_blank');
+      } catch (error) { feedback(error.message, true); }
+    }
+    if (accept) {
+      const reference = window.prompt('Customer acceptance reference');
+      if (reference === null) return;
+      try { await request(`/quotations/${accept.dataset.quotationAccept}/accept`, { method: 'POST', body: JSON.stringify({ acceptanceReference: reference }) }); feedback('Customer acceptance recorded.'); await loadQuotations(); } catch (error) { feedback(error.message, true); }
+    }
+  });
+  $$('[data-quotation-tab]').forEach((tab) => tab.addEventListener('click', () => {
+    $$('[data-quotation-tab]').forEach((item) => item.classList.toggle('active', item === tab));
+    $$('[data-quotation-panel]').forEach((panel) => { panel.hidden = panel.dataset.quotationPanel !== tab.dataset.quotationTab; });
+    if (tab.dataset.quotationTab === 'orders') loadOrders();
+    if (tab.dataset.quotationTab === 'work-orders') loadWorkOrders();
+  }));
+  $('[data-quotation-search]').addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(loadQuotations, 300); });
+  $('[data-quotation-status]').addEventListener('change', loadQuotations);
+  $('[data-quotation-clear]').addEventListener('click', () => { $('[data-quotation-search]').value = ''; $('[data-quotation-status]').value = ''; loadQuotations(); });
+  $('[data-order-rows]').addEventListener('click', async (event) => {
+    const work = event.target.closest('[data-order-work]');
+    const complete = event.target.closest('[data-order-complete]');
+    if (work) {
+      const title = window.prompt('Work order title');
+      if (!title) return;
+      try {
+        await request(`/orders/${work.dataset.orderWork}/work-orders`, { method: 'POST', body: JSON.stringify({ title }) });
+        feedback('Work order created.');
+        await loadWorkOrders();
+      } catch (error) { feedback(error.message, true); }
+    }
+    if (complete) {
+      try { await request(`/orders/${complete.dataset.orderComplete}/complete`, { method: 'POST', body: '{}' }); feedback('Customer order completed.'); await loadOrders(); } catch (error) { feedback(error.message, true); }
+    }
+  });
+
+  function initialize() {
+    if (quotationInitialized) return;
+    quotationInitialized = true;
+    $('[data-quotation-create]').hidden = !hasPermission('quotations.create');
+    addLineItem();
+    loadOverview(); loadQuotations();
+  }
+  window.addEventListener('auth:permissions-ready', initialize);
+  document.addEventListener('nesa:quotation-module-open', initialize);
+  if (auth.permissionsLoaded()) initialize();
+</script>
+
+<style is:global>
+  .quotation-management { display: grid; gap: 18px; }
+  .quotation-actions { display:flex; gap:8px; }
+  .quotation-primary, .quotation-toolbar button, .quotation-tabs button, .quotation-dialog-actions button, .quotation-table td button { min-height:38px; padding:0 13px; border:1px solid var(--color-border); border-radius:8px; background:#fff; color:var(--color-primary-dark); font:inherit; font-size:12px; font-weight:700; cursor:pointer; }
+  .quotation-primary { border-color:var(--color-primary); background:var(--color-primary); color:#fff; }
+  .quotation-summary { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; }
+  .quotation-summary article { display:grid; gap:8px; padding:14px; border:1px solid var(--color-border); border-radius:9px; background:#fff; }
+  .quotation-summary span { color:var(--color-text-muted); font-size:10px; }
+  .quotation-summary strong { color:var(--color-primary-dark); font-size:20px; }
+  .quotation-tabs { display:flex; gap:4px; border-bottom:1px solid var(--color-border); }
+  .quotation-tabs button { border:0; border-bottom:3px solid transparent; background:transparent; border-radius:0; }
+  .quotation-tabs button.active { border-bottom-color:var(--color-secondary); color:var(--color-primary); }
+  .quotation-toolbar { display:flex; gap:8px; padding:12px; border:1px solid var(--color-border); border-bottom:0; border-radius:10px 10px 0 0; }
+  .quotation-toolbar input,.quotation-toolbar select { height:38px; min-width:170px; border:1px solid var(--color-border); border-radius:8px; padding:0 9px; background:#fff; font:inherit; font-size:12px; }
+  .quotation-table-scroll { width:100%; overflow-x:auto; border:1px solid var(--color-border); border-radius:0 0 10px 10px; background:#fff; }
+  .quotation-table { width:100%; min-width:860px; border-collapse:collapse; }
+  .quotation-table th { height:42px; padding:8px 10px; border-bottom:1px solid var(--color-border); background:#F7F9F8; color:#66756E; text-align:left; font-size:10px; text-transform:uppercase; }
+  .quotation-table td { height:48px; padding:9px 10px; border-bottom:1px solid #EEF1EF; color:#46574F; font-size:12px; }
+  .quotation-feedback { margin:0; padding:10px 12px; border:1px solid #B8D9C7; border-radius:8px; background:#EFF8F3; color:#26624B; font-size:12px; }
+  .quotation-feedback[data-error="true"] { border-color:#E9C1BC; background:#FFF1EF; color:#9B3B32; }
+  .quotation-dialog { max-width:900px; width:calc(100vw - 28px); border:0; border-radius:12px; padding:0; box-shadow:0 20px 60px rgba(16,45,37,.24); }
+  .quotation-dialog-card { display:grid; gap:14px; margin:0; padding:20px; }
+  .quotation-dialog-card header { display:flex; justify-content:space-between; }
+  .quotation-dialog-card header h2 { margin:4px 0 0; color:var(--color-primary-dark); }
+  .quotation-dialog-card header button { width:36px; height:36px; border:1px solid var(--color-border); border-radius:8px; background:#fff; }
+  .quotation-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  .quotation-form-grid label { display:grid; gap:6px; color:#46574F; font-size:12px; font-weight:700; }
+  .quotation-form-grid input,.quotation-form-grid select,.quotation-form-grid textarea { min-height:40px; border:1px solid var(--color-border); border-radius:8px; padding:8px 9px; font:inherit; }
+  .quotation-wide { grid-column:1/-1; }
+  .quotation-lines { border:1px solid var(--color-border); border-radius:8px; }
+  .quotation-line { display:grid; grid-template-columns:90px minmax(180px,2fr) 90px 100px 100px 90px 70px 36px; gap:6px; padding:8px; }
+  .quotation-line input,.quotation-line select { min-width:0; height:36px; border:1px solid var(--color-border); border-radius:7px; padding:0 7px; }
+  .quotation-line label { display:flex; align-items:center; gap:4px; font-size:10px; }
+  .quotation-totals { display:flex; justify-content:flex-end; align-items:center; gap:12px; }
+  .quotation-totals strong { color:var(--color-primary-dark); font-size:18px; }
+  .quotation-dialog-actions { display:flex; justify-content:flex-end; gap:8px; }
+  .quotation-form-error { margin:0; padding:9px; border-radius:8px; background:#FFF1EF; color:#9B3B32; }
+  @media(max-width:760px){ .quotation-summary{grid-template-columns:repeat(2,minmax(0,1fr));}.quotation-form-grid{grid-template-columns:1fr}.quotation-wide{grid-column:auto}.quotation-line{grid-template-columns:1fr 1fr}.quotation-toolbar{flex-wrap:wrap}.quotation-toolbar input,.quotation-toolbar select{min-width:140px} }
+</style>
