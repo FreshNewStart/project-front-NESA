@@ -1,0 +1,200 @@
+<section class="inventory-management" aria-label="Inventory and stock">
+  <header class="workspace-heading">
+    <div><p class="section-label">INVENTORY &amp; STOCK</p><h1>Inventory Overview</h1><p>Manage stock balances and controlled inventory transactions.</p></div>
+    <button type="button" class="inventory-primary" data-inventory-add hidden>Add item</button>
+  </header>
+  <section class="inventory-summary">
+    <article><span>Total items</span><strong data-inventory-stat="totalItems">—</strong></article>
+    <article><span>Active items</span><strong data-inventory-stat="activeItems">—</strong></article>
+    <article><span>On hand</span><strong data-inventory-stat="quantityOnHand">—</strong></article>
+    <article><span>Available</span><strong data-inventory-stat="quantityAvailable">—</strong></article>
+    <article><span>Inventory value</span><strong data-inventory-stat="inventoryValue">—</strong></article>
+  </section>
+  <nav class="inventory-tabs" aria-label="Inventory sections">
+    <button type="button" class="active" data-inventory-tab="items">Items</button>
+    <button type="button" data-inventory-tab="movements">Movements</button>
+    <button type="button" data-inventory-tab="transactions">Transactions</button>
+  </nav>
+  <section data-inventory-panel="items">
+    <div class="inventory-toolbar"><input type="search" placeholder="Search inventory" data-inventory-search /><select data-inventory-status><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select><button type="button" data-inventory-clear>Clear</button></div>
+    <div class="inventory-table-scroll"><table class="inventory-table"><thead><tr><th>Item code</th><th>Name</th><th>Type</th><th>Unit</th><th>On hand</th><th>Reserved</th><th>Available</th><th>Status</th><th>Actions</th></tr></thead><tbody data-inventory-rows><tr><td colspan="9">Loading inventory…</td></tr></tbody></table></div>
+  </section>
+  <section data-inventory-panel="movements" hidden>
+    <div class="inventory-table-scroll"><table class="inventory-table"><thead><tr><th>Movement</th><th>Item</th><th>Type</th><th>Quantity</th><th>Reference</th><th>Posted</th></tr></thead><tbody data-inventory-movement-rows><tr><td colspan="6">Loading movements…</td></tr></tbody></table></div>
+  </section>
+  <section data-inventory-panel="transactions" hidden>
+    <div class="inventory-transactions">
+      <button type="button" data-inventory-opening hidden>Opening stock</button>
+      <button type="button" data-inventory-receipt hidden>Goods receipt</button>
+      <button type="button" data-inventory-issue hidden>Stock issue</button>
+      <button type="button" data-inventory-transfer hidden>Stock transfer</button>
+      <button type="button" data-inventory-adjustment hidden>Stock adjustment</button>
+      <button type="button" data-inventory-stocktake hidden>Stocktake</button>
+    </div>
+  </section>
+  <p class="inventory-feedback" role="status" data-inventory-feedback hidden></p>
+</section>
+
+<dialog class="inventory-dialog" data-inventory-dialog>
+  <form class="inventory-dialog-card" data-inventory-form>
+    <header><div><p class="section-label">NEW INVENTORY ITEM</p><h2>Create item</h2></div><button type="button" data-inventory-close aria-label="Close">×</button></header>
+    <div class="inventory-form-grid">
+      <label>Item code<input name="itemCode" maxlength="100" placeholder="Leave blank to generate" /></label>
+      <label>Item name<input name="name" maxlength="200" required /></label>
+      <label>Barcode<input name="barcode" maxlength="100" /></label>
+      <label>Item type<select name="itemType"><option value="other">Other</option><option value="raw_material">Raw material</option><option value="consumable">Consumable</option><option value="component">Component</option><option value="work_in_progress">Work in progress</option><option value="finished_good">Finished good</option><option value="tool">Tool</option><option value="equipment">Equipment</option><option value="spare_part">Spare part</option></select></label>
+      <label>Base unit<input name="baseUnitOfMeasurement" value="EA" maxlength="50" /></label>
+      <label>Reorder level<input name="reorderLevel" type="number" min="0" step="0.01" value="0" /></label>
+      <label>Minimum stock<input name="minimumStockLevel" type="number" min="0" step="0.01" value="0" /></label>
+      <label>Maximum stock<input name="maximumStockLevel" type="number" min="0" step="0.01" value="0" /></label>
+      <label class="inventory-wide">Description<textarea name="description" maxlength="3000" rows="3"></textarea></label>
+    </div>
+    <p class="inventory-form-error" data-inventory-form-error hidden></p>
+    <div class="inventory-dialog-actions"><button type="button" data-inventory-close>Cancel</button><button type="submit" class="inventory-primary">Create item</button></div>
+  </form>
+</dialog>
+
+<script>
+  import { request } from '../scripts/api.js';
+  import { auth } from '../scripts/auth.js';
+  import { hasPermission } from '../scripts/permissions.js';
+
+  const $ = (selector) => document.querySelector(selector);
+  const $$ = (selector) => document.querySelectorAll(selector);
+  let initialized = false;
+  let searchTimer;
+  function escapeHtml(value) { const node = document.createElement('span'); node.textContent = value === null || value === undefined || value === '' ? '—' : String(value); return node.innerHTML; }
+  function feedback(message, isError = false) { const node = $('[data-inventory-feedback]'); node.textContent = message; node.hidden = !message; node.dataset.error = String(isError); }
+
+  async function loadOverview() {
+    try {
+      const result = await request('/inventory/overview');
+      const summary = result.data.summary;
+      Object.entries(summary).forEach(([key, value]) => {
+        if (key === 'inventoryValue') value = `PGK ${Number(value).toFixed(2)}`;
+        const node = $(`[data-inventory-stat="${key}"]`);
+        if (node) node.textContent = String(value);
+      });
+    } catch (error) { feedback(error.message, true); }
+  }
+
+  async function loadItems() {
+    const params = new URLSearchParams();
+    const search = $('[data-inventory-search]').value.trim();
+    const status = $('[data-inventory-status]').value;
+    if (search) params.set('search', search);
+    if (status) params.set('status', status);
+    try {
+      const result = await request(`/inventory/items?${params}`);
+      const rows = result.data.items.map((item) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `<td>${escapeHtml(item.itemCode)}</td><td>${escapeHtml(item.name)}</td><td>${escapeHtml(item.itemType)}</td><td>${escapeHtml(item.baseUnitOfMeasurement)}</td><td>${Number(item.quantityOnHand || 0).toFixed(2)}</td><td>${Number(item.quantityReserved || 0).toFixed(2)}</td><td>${Number(item.quantityAvailable || 0).toFixed(2)}</td><td>${escapeHtml(item.stockStatus)}</td><td><button type="button" data-inventory-profile="${escapeHtml(item._id)}">View</button></td>`;
+        return row;
+      });
+      $('[data-inventory-rows]').replaceChildren(...(rows.length ? rows : [Object.assign(document.createElement('tr'), { innerHTML: '<td colspan="9">No inventory items found.</td>' })]));
+    } catch (error) { $('[data-inventory-rows]').innerHTML = '<tr><td colspan="9">Unable to load inventory items.</td></tr>'; feedback(error.message, true); }
+  }
+
+  async function loadMovements() {
+    try {
+      const result = await request('/inventory/movements');
+      const rows = result.data.movements.map((movement) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `<td>${escapeHtml(movement.movementNumber)}</td><td>${escapeHtml(movement.itemId?.name || movement.itemId)}</td><td>${escapeHtml(movement.movementType)}</td><td>${Number(movement.signedQuantity).toFixed(2)}</td><td>${escapeHtml(movement.referenceNumber)}</td><td>${escapeHtml(movement.postedAt ? new Date(movement.postedAt).toLocaleString() : '—')}</td>`;
+        return row;
+      });
+      $('[data-inventory-movement-rows]').replaceChildren(...(rows.length ? rows : [Object.assign(document.createElement('tr'), { innerHTML: '<td colspan="6">No stock movements found.</td>' })]));
+    } catch (error) { $('[data-inventory-movement-rows]').innerHTML = '<tr><td colspan="6">Unable to load movements.</td></tr>'; }
+  }
+
+  async function createItem(event) {
+    event.preventDefault();
+    const body = Object.fromEntries([...new FormData(event.currentTarget).entries()].filter(([, value]) => String(value).trim()));
+    body.reorderLevel = Number(body.reorderLevel || 0);
+    body.minimumStockLevel = Number(body.minimumStockLevel || 0);
+    body.maximumStockLevel = Number(body.maximumStockLevel || 0);
+    try {
+      await request('/inventory/items', { method: 'POST', body: JSON.stringify(body) });
+      $('[data-inventory-dialog]').close();
+      feedback('Inventory item created.');
+      await loadItems();
+      await loadOverview();
+    } catch (error) { $('[data-inventory-form-error]').textContent = error.message; $('[data-inventory-form-error]').hidden = false; }
+  }
+
+  async function openingStock() {
+    const itemId = window.prompt('Inventory item ID');
+    const warehouseId = window.prompt('Warehouse ID');
+    const locationId = window.prompt('Storage location ID');
+    const quantity = Number(window.prompt('Opening quantity') || 0);
+    if (!itemId || !warehouseId || !locationId || !quantity) return;
+    const unitCost = Number(window.prompt('Unit cost') || 0);
+    try {
+      await request('/inventory/opening-stock', { method: 'POST', body: JSON.stringify({ itemId, warehouseId, storageLocationId: locationId, quantity, unitCost, unitOfMeasurement: 'EA' }) });
+      feedback('Opening stock posted.');
+      await loadOverview(); await loadMovements();
+    } catch (error) { feedback(error.message, true); }
+  }
+
+  $('[data-inventory-add]').addEventListener('click', () => $('[data-inventory-dialog]').showModal());
+  $$('[data-inventory-close]').forEach((button) => button.addEventListener('click', () => $('[data-inventory-dialog]').close()));
+  $('[data-inventory-form]').addEventListener('submit', createItem);
+  $('[data-inventory-search]').addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(loadItems, 300); });
+  $('[data-inventory-status]').addEventListener('change', loadItems);
+  $('[data-inventory-clear]').addEventListener('click', () => { $('[data-inventory-search]').value = ''; $('[data-inventory-status]').value = ''; loadItems(); });
+  $$('[data-inventory-tab]').forEach((tab) => tab.addEventListener('click', () => {
+    $$('[data-inventory-tab]').forEach((item) => item.classList.toggle('active', item === tab));
+    $$('[data-inventory-panel]').forEach((panel) => { panel.hidden = panel.dataset.inventoryPanel !== tab.dataset.inventoryTab; });
+    if (tab.dataset.inventoryTab === 'movements') loadMovements();
+  }));
+  $('[data-inventory-opening]').addEventListener('click', openingStock);
+  function initialize() {
+    if (initialized) return;
+    initialized = true;
+    $('[data-inventory-add]').hidden = !hasPermission('inventory.create_item');
+    $('[data-inventory-opening]').hidden = !hasPermission('inventory.post_transactions');
+    $('[data-inventory-receipt]').hidden = !hasPermission('inventory.receive');
+    $('[data-inventory-issue]').hidden = !hasPermission('inventory.issue');
+    $('[data-inventory-transfer]').hidden = !hasPermission('inventory.transfer');
+    $('[data-inventory-adjustment]').hidden = !hasPermission('inventory.adjust');
+    $('[data-inventory-stocktake]').hidden = !hasPermission('inventory.stocktake');
+    loadOverview(); loadItems();
+  }
+  window.addEventListener('auth:permissions-ready', initialize);
+  document.addEventListener('nesa:inventory-module-open', initialize);
+  if (auth.permissionsLoaded()) initialize();
+</script>
+
+<style is:global>
+  .inventory-management { display:grid; gap:18px; }
+  .inventory-primary,.inventory-toolbar button,.inventory-tabs button,.inventory-transactions button,.inventory-table td button,.inventory-dialog-actions button { min-height:38px; padding:0 13px; border:1px solid var(--color-border); border-radius:8px; background:#fff; color:var(--color-primary-dark); font:inherit; font-size:12px; font-weight:700; cursor:pointer; }
+  .inventory-primary { border-color:var(--color-primary); background:var(--color-primary); color:#fff; }
+  .inventory-summary { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; }
+  .inventory-summary article { display:grid; gap:8px; padding:14px; border:1px solid var(--color-border); border-radius:9px; background:#fff; }
+  .inventory-summary span { color:var(--color-text-muted); font-size:10px; }
+  .inventory-summary strong { color:var(--color-primary-dark); font-size:20px; }
+  .inventory-tabs { display:flex; gap:4px; border-bottom:1px solid var(--color-border); }
+  .inventory-tabs button { border:0; border-bottom:3px solid transparent; border-radius:0; background:transparent; }
+  .inventory-tabs button.active { border-bottom-color:var(--color-secondary); color:var(--color-primary); }
+  .inventory-toolbar { display:flex; gap:8px; padding:12px; border:1px solid var(--color-border); border-bottom:0; border-radius:10px 10px 0 0; }
+  .inventory-toolbar input,.inventory-toolbar select { height:38px; min-width:170px; border:1px solid var(--color-border); border-radius:8px; padding:0 9px; font:inherit; font-size:12px; }
+  .inventory-table-scroll { overflow-x:auto; border:1px solid var(--color-border); border-radius:0 0 10px 10px; background:#fff; }
+  .inventory-table { width:100%; min-width:900px; border-collapse:collapse; }
+  .inventory-table th { height:42px; padding:8px 10px; border-bottom:1px solid var(--color-border); background:#F7F9F8; color:#66756E; text-align:left; font-size:10px; text-transform:uppercase; }
+  .inventory-table td { height:48px; padding:9px 10px; border-bottom:1px solid #EEF1EF; color:#46574F; font-size:12px; }
+  .inventory-transactions { display:flex; flex-wrap:wrap; gap:10px; }
+  .inventory-feedback { margin:0; padding:10px 12px; border:1px solid #B8D9C7; border-radius:8px; background:#EFF8F3; color:#26624B; font-size:12px; }
+  .inventory-feedback[data-error="true"] { border-color:#E9C1BC; background:#FFF1EF; color:#9B3B32; }
+  .inventory-dialog { max-width:820px; width:calc(100vw - 28px); border:0; border-radius:12px; padding:0; box-shadow:0 20px 60px rgba(16,45,37,.24); }
+  .inventory-dialog-card { display:grid; gap:14px; margin:0; padding:20px; }
+  .inventory-dialog-card header { display:flex; justify-content:space-between; }
+  .inventory-dialog-card header h2 { margin:4px 0 0; color:var(--color-primary-dark); }
+  .inventory-dialog-card header button { width:36px; height:36px; border:1px solid var(--color-border); border-radius:8px; background:#fff; }
+  .inventory-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  .inventory-form-grid label { display:grid; gap:6px; color:#46574F; font-size:12px; font-weight:700; }
+  .inventory-form-grid input,.inventory-form-grid select,.inventory-form-grid textarea { min-height:40px; border:1px solid var(--color-border); border-radius:8px; padding:8px 9px; font:inherit; }
+  .inventory-wide { grid-column:1/-1; }
+  .inventory-dialog-actions { display:flex; justify-content:flex-end; gap:8px; }
+  .inventory-form-error { margin:0; padding:9px; border-radius:8px; background:#FFF1EF; color:#9B3B32; }
+  @media(max-width:760px){.inventory-summary{grid-template-columns:repeat(2,minmax(0,1fr));}.inventory-form-grid{grid-template-columns:1fr}.inventory-wide{grid-column:auto}}
+</style>

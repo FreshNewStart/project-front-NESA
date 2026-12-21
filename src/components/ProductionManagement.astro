@@ -1,0 +1,135 @@
+<section class="production-management" aria-label="Production and workshop">
+  <header class="workspace-heading">
+    <div><p class="section-label">PRODUCTION &amp; WORKSHOP</p><h1>Production Overview</h1><p>Plan and monitor manufacturing and workshop work.</p></div>
+    <button type="button" class="production-primary" data-production-create hidden>New work order</button>
+  </header>
+  <section class="production-summary">
+    <article><span>Total work orders</span><strong data-production-stat="total">—</strong></article>
+    <article><span>In progress</span><strong data-production-stat="in_progress">—</strong></article>
+    <article><span>Awaiting materials</span><strong data-production-stat="awaiting_materials">—</strong></article>
+    <article><span>Quality inspection</span><strong data-production-stat="quality_inspection">—</strong></article>
+    <article><span>Overdue</span><strong data-production-stat="overdue">—</strong></article>
+  </section>
+  <nav class="production-tabs" aria-label="Production sections">
+    <button type="button" class="active" data-production-tab="orders">Work orders</button>
+    <button type="button" data-production-tab="boms">BOMs</button>
+    <button type="button" data-production-tab="workshops">Workshops</button>
+  </nav>
+  <section data-production-panel="orders">
+    <div class="production-toolbar"><input type="search" placeholder="Search work orders" data-production-search /><select data-production-status><option value="">All statuses</option><option value="draft">Draft</option><option value="planned">Planned</option><option value="awaiting_materials">Awaiting materials</option><option value="materials_reserved">Materials reserved</option><option value="ready_to_start">Ready</option><option value="in_progress">In progress</option><option value="quality_inspection">Quality inspection</option><option value="pending_approval">Pending approval</option><option value="approved">Approved</option><option value="completed">Completed</option></select><button type="button" data-production-clear>Clear</button></div>
+    <div class="production-table-scroll"><table class="production-table"><thead><tr><th>Work order</th><th>Product / Job</th><th>Customer order</th><th>Quantity</th><th>Status</th><th>Planned completion</th><th>Actions</th></tr></thead><tbody data-production-rows><tr><td colspan="7">Loading production work orders…</td></tr></tbody></table></div>
+  </section>
+  <section data-production-panel="boms" hidden>
+    <div class="production-table-scroll"><table class="production-table"><thead><tr><th>BOM</th><th>Name</th><th>Version</th><th>Status</th><th>Material cost</th></tr></thead><tbody data-production-bom-rows><tr><td colspan="5">Loading BOMs…</td></tr></tbody></table></div>
+  </section>
+  <section data-production-panel="workshops" hidden>
+    <div class="production-table-scroll"><table class="production-table"><thead><tr><th>Code</th><th>Workshop</th><th>Manager</th><th>Status</th></tr></thead><tbody data-production-workshop-rows><tr><td colspan="4">Loading workshops…</td></tr></tbody></table></div>
+  </section>
+  <p class="production-feedback" role="status" data-production-feedback hidden></p>
+</section>
+
+<dialog class="production-dialog" data-production-dialog>
+  <form class="production-dialog-card" data-production-form>
+    <header><div><p class="section-label">NEW PRODUCTION WORK ORDER</p><h2>Create work order</h2></div><button type="button" data-production-close aria-label="Close">×</button></header>
+    <div class="production-form-grid">
+      <label>Production type<select name="productionType"><option value="customer_order">Customer order</option><option value="standalone">Standalone</option><option value="repair">Repair</option><option value="fabrication">Fabrication</option><option value="assembly">Assembly</option><option value="service">Service</option></select></label>
+      <label>Priority<select name="priority"><option value="normal">Normal</option><option value="low">Low</option><option value="high">High</option><option value="urgent">Urgent</option></select></label>
+      <label>Customer order ID<input name="customerOrderId" maxlength="24" /></label>
+      <label>Required quantity<input name="requiredQuantity" type="number" min="0.0001" step="0.01" required /></label>
+      <label>Unit<input name="unitOfMeasurement" value="EA" maxlength="50" /></label>
+      <label>Product name<input name="productName" maxlength="200" /></label>
+      <label>Planned start<input name="plannedStartDate" type="datetime-local" /></label>
+      <label>Planned completion<input name="plannedCompletionDate" type="datetime-local" /></label>
+      <label class="production-wide">Job description<textarea name="jobDescription" maxlength="3000" rows="3"></textarea></label>
+      <label class="production-wide">Production instructions<textarea name="productionInstructions" maxlength="5000" rows="3"></textarea></label>
+    </div>
+    <p class="production-form-error" data-production-form-error hidden></p>
+    <div class="production-dialog-actions"><button type="button" data-production-close>Cancel</button><button type="submit" class="production-primary">Create work order</button></div>
+  </form>
+</dialog>
+
+<script>
+  import { request } from '../scripts/api.js';
+  import { auth } from '../scripts/auth.js';
+  import { hasPermission } from '../scripts/permissions.js';
+  const $ = (selector) => document.querySelector(selector);
+  const $$ = (selector) => document.querySelectorAll(selector);
+  let initialized = false;
+  let searchTimer;
+  function escapeHtml(value) { const node = document.createElement('span'); node.textContent = value === null || value === undefined || value === '' ? '—' : String(value); return node.innerHTML; }
+  function feedback(message, isError=false) { const node=$('[data-production-feedback]'); node.textContent=message; node.hidden=!message; node.dataset.error=String(isError); }
+
+  async function loadOverview() {
+    try {
+      const result=await request('/production/reports/overview');
+      const report=result.data.report;
+      Object.entries(report).forEach(([key,value]) => { const node=$(`[data-production-stat="${key}"]`); if(node) node.textContent=String(value); });
+    } catch(error) { feedback(error.message,true); }
+  }
+  async function loadWorkOrders() {
+    const params=new URLSearchParams();
+    const search=$('[data-production-search]').value.trim();
+    const status=$('[data-production-status]').value;
+    if(search) params.set('search',search);
+    if(status) params.set('status',status);
+    try {
+      const result=await request(`/production/work-orders?${params}`);
+      const rows=result.data.workOrders.map((item)=>{
+        const row=document.createElement('tr');
+        row.innerHTML=`<td>${escapeHtml(item.workOrderNumber)}</td><td>${escapeHtml(item.productName || item.jobDescription)}</td><td>${escapeHtml(item.customerOrderNumber)}</td><td>${escapeHtml(item.requiredQuantity)} ${escapeHtml(item.unitOfMeasurement)}</td><td>${escapeHtml(item.status)}</td><td>${escapeHtml(item.plannedCompletionDate ? new Date(item.plannedCompletionDate).toLocaleDateString() : '—')}</td><td><button type="button" data-production-plan="${escapeHtml(item._id)}" ${(item.status==='completed'||item.status==='approved'||item.status==='cancelled')?'disabled':''}>Plan</button><button type="button" data-production-start="${escapeHtml(item._id)}" ${(item.status==='ready_to_start'||item.status==='materials_reserved')?'':'disabled'}>Start</button></td>`;
+        return row;
+      });
+      $('[data-production-rows]').replaceChildren(...(rows.length?rows:[Object.assign(document.createElement('tr'),{innerHTML:'<td colspan="7">No production work orders found.</td>'})]));
+    } catch(error){ $('[data-production-rows]').innerHTML='<tr><td colspan="7">Unable to load work orders.</td></tr>'; feedback(error.message,true); }
+  }
+  async function loadBoms() {
+    try { const result=await request('/production/boms'); const rows=result.data.boms.map((bom)=>{const row=document.createElement('tr');row.innerHTML=`<td>${escapeHtml(bom.bomNumber)}</td><td>${escapeHtml(bom.bomName)}</td><td>${escapeHtml(bom.version)}</td><td>${escapeHtml(bom.status)}</td><td>PGK ${Number(bom.estimatedMaterialCost||0).toFixed(2)}</td>`;return row;}); $('[data-production-bom-rows]').replaceChildren(...(rows.length?rows:[Object.assign(document.createElement('tr'),{innerHTML:'<td colspan="5">No BOMs found.</td>'})])); } catch(error){ feedback(error.message,true); }
+  }
+  async function loadWorkshops() {
+    try { const result=await request('/production/workshops'); const rows=result.data.workshops.map((workshop)=>{const row=document.createElement('tr');row.innerHTML=`<td>${escapeHtml(workshop.workshopCode)}</td><td>${escapeHtml(workshop.workshopName)}</td><td>—</td><td>${workshop.isActive?'Active':'Inactive'}</td>`;return row;}); $('[data-production-workshop-rows]').replaceChildren(...(rows.length?rows:[Object.assign(document.createElement('tr'),{innerHTML:'<td colspan="4">No workshops found.</td>'})])); } catch(error){ feedback(error.message,true); }
+  }
+
+  $('[data-production-create]').addEventListener('click',()=> $('[data-production-dialog]').showModal());
+  $$('[data-production-close]').forEach((button)=>button.addEventListener('click',()=> $('[data-production-dialog]').close()));
+  $('[data-production-form]').addEventListener('submit',async(event)=>{
+    event.preventDefault();
+    const body=Object.fromEntries([...new FormData(event.currentTarget).entries()].filter(([,value])=>String(value).trim()));
+    body.requiredQuantity=Number(body.requiredQuantity);
+    if(body.customerOrderId?.length!==24) delete body.customerOrderId;
+    try { await request('/production/work-orders',{method:'POST',body:JSON.stringify(body)}); $('[data-production-dialog]').close(); feedback('Production work order created.'); await loadWorkOrders(); await loadOverview(); } catch(error){ $('[data-production-form-error]').textContent=error.message; $('[data-production-form-error]').hidden=false; }
+  });
+  $('[data-production-rows]').addEventListener('click',async(event)=>{
+    const start=event.target.closest('[data-production-start]');
+    const plan=event.target.closest('[data-production-plan]');
+    if(start){try{await request(`/production/work-orders/${start.dataset.productionStart}/start`,{method:'POST',body:'{}'});feedback('Production started.');await loadWorkOrders();await loadOverview();}catch(error){feedback(error.message,true);} }
+    if(plan){const startDate=window.prompt('Planned start date (YYYY-MM-DD)');const endDate=window.prompt('Planned completion date (YYYY-MM-DD)');if(!startDate||!endDate)return;try{await request(`/production/work-orders/${plan.dataset.productionPlan}/plan`,{method:'POST',body:JSON.stringify({plannedStartDate:startDate,plannedCompletionDate:endDate})});feedback('Production planned.');await loadWorkOrders();}catch(error){feedback(error.message,true);} }
+  });
+  $$('[data-production-tab]').forEach((tab)=>tab.addEventListener('click',()=>{ $$('[data-production-tab]').forEach((item)=>item.classList.toggle('active',item===tab)); $$('[data-production-panel]').forEach((panel)=>{panel.hidden=panel.dataset.productionPanel!==tab.dataset.productionTab}); if(tab.dataset.productionTab==='boms')loadBoms();if(tab.dataset.productionTab==='workshops')loadWorkshops(); }));
+  $('[data-production-search]').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(loadWorkOrders,300)});
+  $('[data-production-status]').addEventListener('change',loadWorkOrders);
+  $('[data-production-clear]').addEventListener('click',()=>{$('[data-production-search]').value='';$('[data-production-status]').value='';loadWorkOrders()});
+
+  function initialize(){if(initialized)return;initialized=true;$('[data-production-create]').hidden=!hasPermission('production.create');loadOverview();loadWorkOrders();}
+  window.addEventListener('auth:permissions-ready',initialize);
+  document.addEventListener('nesa:production-module-open',initialize);
+  if(auth.permissionsLoaded())initialize();
+</script>
+
+<style is:global>
+  .production-management{display:grid;gap:18px}
+  .production-primary,.production-toolbar button,.production-tabs button,.production-table td button,.production-dialog-actions button{min-height:38px;padding:0 13px;border:1px solid var(--color-border);border-radius:8px;background:#fff;color:var(--color-primary-dark);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+  .production-primary{border-color:var(--color-primary);background:var(--color-primary);color:#fff}
+  .production-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+  .production-summary article{display:grid;gap:8px;padding:14px;border:1px solid var(--color-border);border-radius:9px;background:#fff}
+  .production-summary span{color:var(--color-text-muted);font-size:10px}.production-summary strong{color:var(--color-primary-dark);font-size:20px}
+  .production-tabs{display:flex;gap:4px;border-bottom:1px solid var(--color-border)}
+  .production-tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent}.production-tabs button.active{border-bottom-color:var(--color-secondary);color:var(--color-primary)}
+  .production-toolbar{display:flex;gap:8px;padding:12px;border:1px solid var(--color-border);border-bottom:0;border-radius:10px 10px 0 0}
+  .production-toolbar input,.production-toolbar select{height:38px;min-width:170px;border:1px solid var(--color-border);border-radius:8px;padding:0 9px;font:inherit;font-size:12px}
+  .production-table-scroll{overflow-x:auto;border:1px solid var(--color-border);border-radius:0 0 10px 10px;background:#fff}.production-table{width:100%;min-width:920px;border-collapse:collapse}
+  .production-table th{height:42px;padding:8px 10px;border-bottom:1px solid var(--color-border);background:#F7F9F8;color:#66756E;text-align:left;font-size:10px;text-transform:uppercase}.production-table td{height:48px;padding:9px 10px;border-bottom:1px solid #EEF1EF;color:#46574F;font-size:12px}
+  .production-feedback{margin:0;padding:10px 12px;border:1px solid #B8D9C7;border-radius:8px;background:#EFF8F3;color:#26624B;font-size:12px}.production-feedback[data-error="true"]{border-color:#E9C1BC;background:#FFF1EF;color:#9B3B32}
+  .production-dialog{max-width:820px;width:calc(100vw - 28px);border:0;border-radius:12px;padding:0;box-shadow:0 20px 60px rgba(16,45,37,.24)}.production-dialog-card{display:grid;gap:14px;margin:0;padding:20px}.production-dialog-card header{display:flex;justify-content:space-between}.production-dialog-card header h2{margin:4px 0 0;color:var(--color-primary-dark)}.production-dialog-card header button{width:36px;height:36px;border:1px solid var(--color-border);border-radius:8px;background:#fff}
+  .production-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.production-form-grid label{display:grid;gap:6px;color:#46574F;font-size:12px;font-weight:700}.production-form-grid input,.production-form-grid select,.production-form-grid textarea{min-height:40px;border:1px solid var(--color-border);border-radius:8px;padding:8px 9px;font:inherit}.production-wide{grid-column:1/-1}.production-dialog-actions{display:flex;justify-content:flex-end;gap:8px}.production-form-error{margin:0;padding:9px;border-radius:8px;background:#FFF1EF;color:#9B3B32}
+  @media(max-width:760px){.production-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.production-form-grid{grid-template-columns:1fr}.production-wide{grid-column:auto}.production-toolbar{flex-wrap:wrap}.production-toolbar input,.production-toolbar select{min-width:140px}}
+</style>
