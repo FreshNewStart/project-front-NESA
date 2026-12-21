@@ -474,7 +474,7 @@ const tabs = [
       loadTab('dashboard');
     }
 
-    $('[data-procurement-tab]').forEach((btn) => btn.addEventListener('click', () => loadTab(btn.dataset.procurementTab)));
+    $$('[data-procurement-tab]').forEach((btn) => btn.addEventListener('click', () => loadTab(btn.dataset.procurementTab)));
     $('[data-procurement-refresh]').addEventListener('click', () => loadTab(activeTab));
 
     $('[data-procurement-new-supplier]').addEventListener('click', () => {
