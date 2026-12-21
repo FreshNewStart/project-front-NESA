@@ -9,6 +9,7 @@ import CustomerManagement from '../../components/CustomerManagement.astro';
 import QuotationManagement from '../../components/QuotationManagement.astro';
 import InventoryManagement from '../../components/InventoryManagement.astro';
 import ProductionManagement from '../../components/ProductionManagement.astro';
+import ProcurementDashboard from '../../components/ProcurementDashboard.astro';
 
 const modules = [
   ['dashboard', 'Dashboard Overview', 'Company performance and operational overview'],
@@ -79,6 +80,8 @@ const modules = [
           ? <div class="module-page"><InventoryManagement /></div>
         : id === 'production-workshop'
           ? <div class="module-page"><ProductionManagement /></div>
+        : id === 'procurement-suppliers'
+          ? <div class="module-page"><ProcurementDashboard /></div>
         : id === 'user-access'
           ? <UserAccess />
           : id === 'permission-management'
@@ -136,6 +139,9 @@ const modules = [
       }
       if (activeId === 'production-workshop' && allowed) {
         document.dispatchEvent(new CustomEvent('nesa:production-module-open'));
+      }
+      if (activeId === 'procurement-suppliers' && allowed) {
+        document.dispatchEvent(new CustomEvent('nesa:procurement-module-open'));
       }
       document.querySelector('[data-app-workspace]')?.scrollTo({ top: 0 });
       document.querySelector('[data-app-shell]')?.classList.remove('mobile-sidebar-open');

@@ -1,0 +1,632 @@
+---
+const tabs = [
+  { id: 'dashboard', label: 'Dashboard' },
+  { id: 'suppliers', label: 'Suppliers' },
+  { id: 'requisitions', label: 'Requisitions' },
+  { id: 'purchase-orders', label: 'Purchase Orders' },
+  { id: 'goods-receiving', label: 'Goods Receiving' },
+  { id: 'invoices', label: 'Supplier Invoices' },
+  { id: 'reports', label: 'Reports' },
+];
+---
+
+<section class="procurement-workspace" aria-label="Procurement and suppliers">
+  <header class="workspace-heading">
+    <div>
+      <p class="section-label">PROCUREMENT &amp; SUPPLIERS</p>
+      <h1>Procurement Overview</h1>
+      <p>Manage suppliers, requisitions, quotations, purchase orders, goods receiving and supplier invoices.</p>
+    </div>
+    <div class="procurement-actions">
+      <button type="button" class="procurement-primary" data-procurement-new-supplier hidden>New supplier</button>
+      <button type="button" class="procurement-secondary" data-procurement-refresh>Refresh</button>
+    </div>
+  </header>
+
+  <nav class="procurement-tabs" aria-label="Procurement sections">
+    {tabs.map((tab) => (
+      <button type="button" class={tab.id === 'dashboard' ? 'active' : ''} data-procurement-tab={tab.id}>{tab.label}</button>
+    ))}
+  </nav>
+
+  <section class="procurement-panel" data-procurement-panel="dashboard">
+    <div class="procurement-summary" data-procurement-summary></div>
+    <div class="procurement-grid">
+      <article class="procurement-card">
+        <header><h2>Recent activity</h2></header>
+        <ul class="procurement-activity" data-procurement-activity></ul>
+      </article>
+      <article class="procurement-card">
+        <header><h2>Pending actions</h2></header>
+        <ul class="procurement-activity" data-procurement-pending></ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="procurement-panel" data-procurement-panel="suppliers" hidden>
+    <div class="procurement-toolbar">
+      <input type="search" placeholder="Search suppliers" data-procurement-search />
+      <select data-procurement-status><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="suspended">Suspended</option></select>
+      <button type="button" data-procurement-clear>Clear</button>
+    </div>
+    <div class="procurement-table-scroll">
+      <table class="procurement-table">
+        <thead><tr><th>Reference</th><th>Name</th><th>Category</th><th>Status</th><th>Officer</th><th>Last purchase</th><th>Actions</th></tr></thead>
+        <tbody data-procurement-supplier-rows><tr><td colspan="7">Loading suppliers…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="procurement-panel" data-procurement-panel="requisitions" hidden>
+    <div class="procurement-toolbar">
+      <button type="button" class="procurement-primary" data-procurement-new-requisition>New requisition</button>
+      <input type="search" placeholder="Search requisitions" data-procurement-req-search />
+      <select data-procurement-req-status><option value="">All statuses</option><option value="draft">Draft</option><option value="submitted">Submitted</option><option value="under_review">Under review</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="returned">Returned</option><option value="cancelled">Cancelled</option></select>
+    </div>
+    <div class="procurement-table-scroll">
+      <table class="procurement-table">
+        <thead><tr><th>Reference</th><th>Department</th><th>Priority</th><th>Estimated total</th><th>Status</th><th>Required by</th><th>Actions</th></tr></thead>
+        <tbody data-procurement-req-rows><tr><td colspan="7">Loading requisitions…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="procurement-panel" data-procurement-panel="purchase-orders" hidden>
+    <div class="procurement-toolbar">
+      <button type="button" class="procurement-primary" data-procurement-new-po>New purchase order</button>
+      <input type="search" placeholder="Search purchase orders" data-procurement-po-search />
+      <select data-procurement-po-status><option value="">All statuses</option><option value="draft">Draft</option><option value="pending_approval">Pending approval</option><option value="approved">Approved</option><option value="issued">Issued</option><option value="partially_received">Partially received</option><option value="fully_received">Fully received</option><option value="cancelled">Cancelled</option></select>
+    </div>
+    <div class="procurement-table-scroll">
+      <table class="procurement-table">
+        <thead><tr><th>PO reference</th><th>Supplier</th><th>Status</th><th>Grand total</th><th>Order date</th><th>Actions</th></tr></thead>
+        <tbody data-procurement-po-rows><tr><td colspan="6">Loading purchase orders…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="procurement-panel" data-procurement-panel="goods-receiving" hidden>
+    <div class="procurement-toolbar">
+      <button type="button" class="procurement-primary" data-procurement-new-grn>New goods received note</button>
+    </div>
+    <div class="procurement-table-scroll">
+      <table class="procurement-table">
+        <thead><tr><th>GRN reference</th><th>Supplier</th><th>PO</th><th>Receiving status</th><th>Received date</th><th>Actions</th></tr></thead>
+        <tbody data-procurement-grn-rows><tr><td colspan="6">Loading goods received notes…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="procurement-panel" data-procurement-panel="invoices" hidden>
+    <div class="procurement-toolbar">
+      <button type="button" class="procurement-primary" data-procurement-new-invoice>New supplier invoice</button>
+    </div>
+    <div class="procurement-table-scroll">
+      <table class="procurement-table">
+        <thead><tr><th>Invoice reference</th><th>Supplier invoice #</th><th>PO</th><th>Total</th><th>Matching status</th><th>Actions</th></tr></thead>
+        <tbody data-procurement-invoice-rows><tr><td colspan="6">Loading supplier invoices…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="procurement-panel" data-procurement-panel="reports" hidden>
+    <div class="procurement-toolbar">
+      <select data-procurement-report>
+        <option value="supplier-directory">Supplier directory</option>
+        <option value="purchase-requisition-register">Requisition register</option>
+        <option value="purchase-order-register">Purchase order register</option>
+        <option value="outstanding-purchase-orders">Outstanding purchase orders</option>
+        <option value="goods-received-register">Goods received register</option>
+        <option value="supplier-invoice-matching">Supplier invoice matching</option>
+        <option value="invoice-variances">Invoice variances</option>
+        <option value="supplier-performance">Supplier performance</option>
+        <option value="procurement-by-department">Procurement by department</option>
+        <option value="monthly-procurement-summary">Monthly procurement summary</option>
+      </select>
+      <button type="button" class="procurement-secondary" data-procurement-run-report>Run report</button>
+    </div>
+    <div class="procurement-report" data-procurement-report-output><p>Select a report and press Run report.</p></div>
+  </section>
+
+  <p class="procurement-feedback" role="status" data-procurement-feedback hidden></p>
+
+  <dialog class="procurement-dialog" data-procurement-dialog>
+    <form class="procurement-dialog-card" data-procurement-form>
+      <header>
+        <div><p class="section-label" data-procurement-form-label>NEW SUPPLIER</p><h2 data-procurement-form-title>Create supplier</h2></div>
+        <button type="button" data-procurement-dialog-close aria-label="Close">×</button>
+      </header>
+      <div class="procurement-form-grid">
+        <label>Registered business name<input name="registeredBusinessName" maxlength="200" required /></label>
+        <label>Trading name<input name="tradingName" maxlength="200" /></label>
+        <label>Supplier type<select name="supplierType"><option value="business">Business</option><option value="individual">Individual</option></select></label>
+        <label>Category<input name="supplierCategory" maxlength="100" placeholder="Category name or id" /></label>
+        <label>Registration number<input name="registrationNumber" maxlength="100" /></label>
+        <label>TIN<input name="tin" maxlength="100" /></label>
+        <label>Email<input name="email" type="email" maxlength="254" /></label>
+        <label>Phone<input name="phone" maxlength="40" /></label>
+        <label>Mobile<input name="mobile" maxlength="40" /></label>
+        <label>Default currency<input name="defaultCurrency" value="PGK" maxlength="10" /></label>
+        <label>Payment terms<input name="defaultPaymentTerms" maxlength="1000" /></label>
+        <label class="procurement-wide">Business description<textarea name="businessDescription" maxlength="3000" rows="3"></textarea></label>
+        <label class="procurement-wide">Internal notes<textarea name="internalNotes" maxlength="5000" rows="3"></textarea></label>
+      </div>
+      <p class="procurement-form-error" data-procurement-form-error hidden></p>
+      <div class="procurement-dialog-actions"><button type="button" data-procurement-dialog-close>Cancel</button><button type="submit" class="procurement-primary" data-procurement-form-submit>Create supplier</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="procurement-dialog" data-procurement-entity-dialog>
+    <form class="procurement-dialog-card" data-procurement-entity-form>
+      <header>
+        <div><p class="section-label" data-procurement-entity-label>TRANSACTION</p><h2 data-procurement-entity-title>Create</h2></div>
+        <button type="button" data-procurement-entity-close aria-label="Close">×</button>
+      </header>
+      <div class="procurement-form-grid" data-procurement-entity-fields></div>
+      <p class="procurement-form-error" data-procurement-entity-error hidden></p>
+      <div class="procurement-dialog-actions"><button type="button" data-procurement-entity-close>Cancel</button><button type="submit" class="procurement-primary">Save</button></div>
+    </form>
+  </dialog>
+
+  <script>
+    import { request } from '../scripts/api.js';
+    import { auth } from '../scripts/auth.js';
+    import { hasPermission, hasAnyPermission } from '../scripts/permissions.js';
+
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => document.querySelectorAll(sel);
+    let activeTab = 'dashboard';
+    let initialized = false;
+    let searchTimer;
+
+    function escapeHtml(value) {
+      const node = document.createElement('span');
+      node.textContent = value === null || value === undefined || value === '' ? '—' : String(value);
+      return node.innerHTML;
+    }
+    function money(value) {
+      return `PGK ${Number(value || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+    function feedback(message, isError = false) {
+      const node = $('[data-procurement-feedback]');
+      node.textContent = message || '';
+      node.hidden = !message;
+      node.dataset.error = String(isError);
+    }
+    function entityFields(kind) {
+      if (kind === 'requisition') {
+        return `
+          <label>Requesting department<input name="requestingDepartment" maxlength="100" required /></label>
+          <label>Delivery location<input name="deliveryLocation" maxlength="300" required /></label>
+          <label>Required by<input name="requiredByDate" type="date" required /></label>
+          <label>Priority<select name="priority"><option value="normal">Normal</option><option value="low">Low</option><option value="high">High</option><option value="urgent">Urgent</option></select></label>
+          <label>Business justification<input name="businessJustification" maxlength="5000" required /></label>
+          <label class="procurement-wide">Line description<input name="lineDescription" maxlength="500" required /></label>
+          <label>Quantity<input name="lineQuantity" type="number" min="0.0001" step="0.01" required /></label>
+          <label>Estimated unit price<input name="lineUnitPrice" type="number" min="0" step="0.01" value="0" /></label>
+        `;
+      }
+      if (kind === 'purchase-order') {
+        return `
+          <label>Supplier id<input name="supplier" maxlength="24" required /></label>
+          <label>Required delivery date<input name="requiredDeliveryDate" type="date" required /></label>
+          <label>Delivery location<input name="deliveryLocation" maxlength="300" required /></label>
+          <label>Description<input name="lineDescription" maxlength="500" required /></label>
+          <label>Quantity ordered<input name="lineQuantity" type="number" min="0.0001" step="0.01" required /></label>
+          <label>Unit price<input name="lineUnitPrice" type="number" min="0" step="0.01" required /></label>
+        `;
+      }
+      if (kind === 'grn') {
+        return `
+          <label>Supplier id<input name="supplier" maxlength="24" required /></label>
+          <label>Purchase order id<input name="purchaseOrder" maxlength="24" required /></label>
+          <label>Receiving warehouse id<input name="warehouseId" maxlength="24" required /></label>
+          <label>Receiving location<input name="receivingLocation" maxlength="300" required /></label>
+          <label>Delivery date<input name="deliveryDate" type="date" required /></label>
+          <label>Description<input name="lineDescription" maxlength="500" required /></label>
+          <label>Quantity delivered<input name="lineDelivered" type="number" min="0" step="0.01" required /></label>
+          <label>Quantity accepted<input name="lineAccepted" type="number" min="0" step="0.01" required /></label>
+          <label>Quantity rejected<input name="lineRejected" type="number" min="0" step="0.01" value="0" /></label>
+        `;
+      }
+      if (kind === 'invoice') {
+        return `
+          <label>Supplier id<input name="supplier" maxlength="24" required /></label>
+          <label>Purchase order id<input name="purchaseOrder" maxlength="24" /></label>
+          <label>Supplier invoice number<input name="supplierInvoiceNumber" maxlength="100" required /></label>
+          <label>Supplier invoice date<input name="supplierInvoiceDate" type="date" required /></label>
+          <label>Description<input name="lineDescription" maxlength="500" required /></label>
+          <label>Quantity invoiced<input name="lineQuantity" type="number" min="0" step="0.01" required /></label>
+          <label>Unit price<input name="lineUnitPrice" type="number" min="0" step="0.01" required /></label>
+        `;
+      }
+      return '';
+    }
+
+    function renderSummary(overview) {
+      const metrics = overview?.metrics || {};
+      const cards = [
+        ['Active suppliers', metrics.activeSuppliers ?? '—'],
+        ['Pending requisitions', metrics.pendingRequisitions ?? '—'],
+        ['Awaiting approval', metrics.requisitionsAwaitingApproval ?? metrics.purchaseOrdersAwaitingApproval ?? '—'],
+        ['Open RFQs', metrics.openRfqs ?? '—'],
+        ['Active purchase orders', metrics.activePurchaseOrders ?? '—'],
+        ['Awaiting inspection', metrics.awaitingInspection ?? '—'],
+        ['Invoice exceptions', metrics.invoiceExceptions ?? '—'],
+      ];
+      const container = $('[data-procurement-summary]');
+      if (container) {
+        container.innerHTML = cards.map(([label, value]) => `<article><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></article>`).join('');
+      }
+      const activity = $('[data-procurement-activity]');
+      if (activity) {
+        const items = [
+          ...(overview?.recentActivity?.suppliers || []).map((s) => `<li>${escapeHtml(s.registeredBusinessName)} — supplier ${escapeHtml(s.supplierReference)}</li>`),
+          ...(overview?.recentActivity?.requisitions || []).map((r) => `<li>Requisition ${escapeHtml(r.requisitionReference)} — ${escapeHtml(r.status)}</li>`),
+          ...(overview?.recentActivity?.purchaseOrders || []).map((p) => `<li>PO ${escapeHtml(p.purchaseOrderReference)} — ${escapeHtml(p.status)}</li>`),
+        ].slice(0, 8);
+        activity.innerHTML = items.length ? items.map((i) => `<li>${i}</li>`).join('') : '<li>No recent activity.</li>';
+      }
+      const pending = $('[data-procurement-pending]');
+      if (pending) {
+        const items = [
+          ...(metrics.pendingRequisitions ? [`<li>${metrics.pendingRequisitions} requisition(s) pending submission</li>`] : []),
+          ...(metrics.requisitionsAwaitingApproval ? [`<li>${metrics.requisitionsAwaitingApproval} requisition(s) awaiting approval</li>`] : []),
+          ...(metrics.purchaseOrdersAwaitingApproval ? [`<li>${metrics.purchaseOrdersAwaitingApproval} PO(s) awaiting approval</li>`] : []),
+          ...(metrics.openRfqs ? [`<li>${metrics.openRfqs} open RFQ(s)</li>`] : []),
+          ...(metrics.awaitingInspection ? [`<li>${metrics.awaitingInspection} GRN(s) awaiting inspection</li>`] : []),
+          ...(metrics.invoiceExceptions ? [`<li>${metrics.invoiceExceptions} invoice exception(s)</li>`] : []),
+        ];
+        pending.innerHTML = items.length ? items.map((i) => `<li>${i}</li>`).join('') : '<li>No pending actions.</li>';
+      }
+    }
+
+    async function loadDashboard() {
+      try {
+        const result = await request('/procurement/dashboard/overview');
+        renderSummary(result.data);
+      } catch (err) { feedback(err.message, true); }
+    }
+
+    async function loadSuppliers() {
+      const params = new URLSearchParams();
+      const search = $('[data-procurement-search]')?.value.trim();
+      const status = $('[data-procurement-status]')?.value;
+      if (search) params.set('search', search);
+      if (status) params.set('status', status);
+      try {
+        const result = await request(`/procurement/suppliers?${params}`);
+        const rows = (result.data?.suppliers || []).map((s) => `<tr>
+          <td>${escapeHtml(s.supplierReference)}</td>
+          <td>${escapeHtml(s.registeredBusinessName)}</td>
+          <td>${escapeHtml(s.supplierCategory?.name || '—')}</td>
+          <td>${escapeHtml(s.supplierStatus)}</td>
+          <td>${escapeHtml(s.assignedProcurementOfficer?.name || '—')}</td>
+          <td>${s.lastPurchaseDate ? escapeHtml(new Date(s.lastPurchaseDate).toLocaleDateString()) : '—'}</td>
+          <td><button type="button" data-procurement-view-supplier="${escapeHtml(s._id)}">View</button></td>
+        </tr>`);
+        $('[data-procurement-supplier-rows]').innerHTML = rows.length ? rows.join('') : '<tr><td colspan="7">No suppliers found.</td></tr>';
+      } catch (err) {
+        $('[data-procurement-supplier-rows]').innerHTML = '<tr><td colspan="7">Unable to load suppliers.</td></tr>';
+        feedback(err.message, true);
+      }
+    }
+
+    async function loadRequisitions() {
+      const params = new URLSearchParams();
+      const search = $('[data-procurement-req-search]')?.value.trim();
+      const status = $('[data-procurement-req-status]')?.value;
+      if (search) params.set('search', search);
+      if (status) params.set('status', status);
+      try {
+        const result = await request(`/procurement/requisitions?${params}`);
+        const rows = (result.data?.requisitions || []).map((r) => `<tr>
+          <td>${escapeHtml(r.requisitionReference)}</td>
+          <td>${escapeHtml(r.requestingDepartment)}</td>
+          <td>${escapeHtml(r.priority)}</td>
+          <td>${money(r.estimatedTotal)}</td>
+          <td>${escapeHtml(r.status)}</td>
+          <td>${r.requiredByDate ? escapeHtml(new Date(r.requiredByDate).toLocaleDateString()) : '—'}</td>
+          <td><button type="button" data-req-action="${escapeHtml(r._id)}" data-status="${escapeHtml(r.status)}">Submit/Approve</button></td>
+        </tr>`);
+        $('[data-procurement-req-rows]').innerHTML = rows.length ? rows.join('') : '<tr><td colspan="7">No requisitions found.</td></tr>';
+      } catch (err) {
+        $('[data-procurement-req-rows]').innerHTML = '<tr><td colspan="7">Unable to load requisitions.</td></tr>';
+        feedback(err.message, true);
+      }
+    }
+
+    async function loadPurchaseOrders() {
+      const params = new URLSearchParams();
+      const search = $('[data-procurement-po-search]')?.value.trim();
+      const status = $('[data-procurement-po-status]')?.value;
+      if (search) params.set('search', search);
+      if (status) params.set('status', status);
+      try {
+        const result = await request(`/procurement/purchase-orders?${params}`);
+        const rows = (result.data?.purchaseOrders || []).map((p) => `<tr>
+          <td>${escapeHtml(p.purchaseOrderReference)}</td>
+          <td>${escapeHtml(p.supplier?.registeredBusinessName || p.supplier?.tradingName || '—')}</td>
+          <td>${escapeHtml(p.status)}</td>
+          <td>${money(p.grandTotal)}</td>
+          <td>${p.orderDate ? escapeHtml(new Date(p.orderDate).toLocaleDateString()) : '—'}</td>
+          <td><button type="button" data-po-action="${escapeHtml(p._id)}" data-status="${escapeHtml(p.status)}">Submit/Approve/Issue</button></td>
+        </tr>`);
+        $('[data-procurement-po-rows]').innerHTML = rows.length ? rows.join('') : '<tr><td colspan="6">No purchase orders found.</td></tr>';
+      } catch (err) {
+        $('[data-procurement-po-rows]').innerHTML = '<tr><td colspan="6">Unable to load purchase orders.</td></tr>';
+        feedback(err.message, true);
+      }
+    }
+
+    async function loadGrns() {
+      try {
+        const result = await request('/procurement/grns');
+        const rows = (result.data?.grns || []).map((g) => `<tr>
+          <td>${escapeHtml(g.grnReference)}</td>
+          <td>${escapeHtml(g.supplier?.registeredBusinessName || '—')}</td>
+          <td>${escapeHtml(g.purchaseOrder?.purchaseOrderReference || '—')}</td>
+          <td>${escapeHtml(g.overallReceivingStatus)}</td>
+          <td>${g.receivingDate ? escapeHtml(new Date(g.receivingDate).toLocaleDateString()) : '—'}</td>
+          <td><button type="button" data-grn-action="${escapeHtml(g._id)}" data-status="${escapeHtml(g.overallReceivingStatus)}">Inspect/Confirm</button></td>
+        </tr>`);
+        $('[data-procurement-grn-rows]').innerHTML = rows.length ? rows.join('') : '<tr><td colspan="6">No goods received notes found.</td></tr>';
+      } catch (err) {
+        $('[data-procurement-grn-rows]').innerHTML = '<tr><td colspan="6">Unable to load goods received notes.</td></tr>';
+        feedback(err.message, true);
+      }
+    }
+
+    async function loadInvoices() {
+      try {
+        const result = await request('/procurement/supplier-invoices');
+        const rows = (result.data?.invoices || []).map((i) => `<tr>
+          <td>${escapeHtml(i.supplierInvoiceReference)}</td>
+          <td>${escapeHtml(i.supplierInvoiceNumber)}</td>
+          <td>${escapeHtml(i.purchaseOrder?.purchaseOrderReference || '—')}</td>
+          <td>${money(i.invoiceTotal)}</td>
+          <td>${escapeHtml(i.matchingStatus)}</td>
+          <td><button type="button" data-invoice-action="${escapeHtml(i._id)}" data-status="${escapeHtml(i.matchingStatus)}">Match/Approve</button></td>
+        </tr>`);
+        $('[data-procurement-invoice-rows]').innerHTML = rows.length ? rows.join('') : '<tr><td colspan="6">No supplier invoices found.</td></tr>';
+      } catch (err) {
+        $('[data-procurement-invoice-rows]').innerHTML = '<tr><td colspan="6">Unable to load supplier invoices.</td></tr>';
+        feedback(err.message, true);
+      }
+    }
+
+    async function loadReport() {
+      const report = $('[data-procurement-report]')?.value || 'supplier-directory';
+      const output = $('[data-procurement-report-output]');
+      if (!output) return;
+      output.innerHTML = '<p>Loading report…</p>';
+      try {
+        const result = await request(`/procurement/reports?report=${encodeURIComponent(report)}`);
+        const items = result.data?.items || [];
+        let body = '';
+        if (items.length) {
+          const rows = items.slice(0, 50).map((item) => {
+            const values = Object.values(item).slice(0, 6).map((v) => escapeHtml(typeof v === 'object' ? JSON.stringify(v) : v));
+            return '<tr>' + values.map((v) => '<td>' + v + '</td>').join('') + '</tr>';
+          }).join('');
+          body = '<div class="procurement-table-scroll"><table class="procurement-table"><tbody>' + rows + '</tbody></table></div>';
+        } else {
+          body = '<p>No records.</p>';
+        }
+        output.innerHTML = '<h3>' + escapeHtml(result.data?.report || report) + '</h3><p>' + items.length + ' record(s)</p>' + body;
+      } catch (err) {
+        output.innerHTML = '<p class="procurement-form-error">' + escapeHtml(err.message) + '</p>';
+        feedback(err.message, true);
+      }
+    }
+
+    async function loadTab(tab) {
+      activeTab = tab;
+      $$('[data-procurement-panel]').forEach((panel) => { panel.hidden = panel.dataset.procurementPanel !== tab; });
+      $$('[data-procurement-tab]').forEach((btn) => btn.classList.toggle('active', btn.dataset.procurementTab === tab));
+      if (tab === 'dashboard') await loadDashboard();
+      if (tab === 'suppliers') await loadSuppliers();
+      if (tab === 'requisitions') await loadRequisitions();
+      if (tab === 'purchase-orders') await loadPurchaseOrders();
+      if (tab === 'goods-receiving') await loadGrns();
+      if (tab === 'invoices') await loadInvoices();
+      if (tab === 'reports') await loadReport();
+    }
+
+    function openEntityDialog(kind, title) {
+      $('[data-procurement-entity-label]').textContent = kind.toUpperCase();
+      $('[data-procurement-entity-title]').textContent = title;
+      $('[data-procurement-entity-fields]').innerHTML = entityFields(kind);
+      $('[data-procurement-entity-error]').hidden = true;
+      $('[data-procurement-entity-dialog]').showModal();
+    }
+
+    async function submitEntity(kind, form) {
+      const body = Object.fromEntries([...new FormData(form).entries()].filter(([, v]) => String(v).trim()));
+      if (kind === 'requisition') {
+        body.lineItems = [{ description: body.lineDescription, quantity: Number(body.lineQuantity), estimatedUnitPrice: Number(body.lineUnitPrice || 0), unitOfMeasurement: 'EA' }];
+        body.sourceType = 'manual';
+        delete body.lineDescription; delete body.lineQuantity; delete body.lineUnitPrice;
+        await request('/procurement/requisitions', { method: 'POST', body: JSON.stringify(body) });
+      } else if (kind === 'purchase-order') {
+        body.lineItems = [{ description: body.lineDescription, quantityOrdered: Number(body.lineQuantity), unitPrice: Number(body.lineUnitPrice), unitOfMeasurement: 'EA' }];
+        delete body.lineDescription; delete body.lineQuantity; delete body.lineUnitPrice;
+        await request('/procurement/purchase-orders', { method: 'POST', body: JSON.stringify(body) });
+      } else if (kind === 'grn') {
+        body.lines = [{ description: body.lineDescription, quantityDelivered: Number(body.lineDelivered), quantityAccepted: Number(body.lineAccepted), quantityRejected: Number(body.lineRejected), unitOfMeasurement: 'EA' }];
+        delete body.lineDescription; delete body.lineDelivered; delete body.lineAccepted; delete body.lineRejected;
+        await request('/procurement/grns', { method: 'POST', body: JSON.stringify(body) });
+      } else if (kind === 'invoice') {
+        body.lineItems = [{ description: body.lineDescription, quantityInvoiced: Number(body.lineQuantity), unitPrice: Number(body.lineUnitPrice) }];
+        delete body.lineDescription; delete body.lineQuantity; delete body.lineUnitPrice;
+        await request('/procurement/supplier-invoices', { method: 'POST', body: JSON.stringify(body) });
+      }
+    }
+
+    function initialize() {
+      if (initialized) return;
+      initialized = true;
+      $('[data-procurement-new-supplier]').hidden = !hasPermission('procurement.suppliers_create');
+      $('[data-procurement-new-requisition]').hidden = !hasPermission('procurement.requisitions_create');
+      $('[data-procurement-new-po]').hidden = !hasPermission('procurement.purchase_orders_create');
+      $('[data-procurement-new-grn]').hidden = !hasPermission('procurement.grn_create');
+      $('[data-procurement-new-invoice]').hidden = !hasPermission('procurement.invoices_record');
+      loadTab('dashboard');
+    }
+
+    $('[data-procurement-tab]').forEach((btn) => btn.addEventListener('click', () => loadTab(btn.dataset.procurementTab)));
+    $('[data-procurement-refresh]').addEventListener('click', () => loadTab(activeTab));
+
+    $('[data-procurement-new-supplier]').addEventListener('click', () => {
+      $('[data-procurement-form-label]').textContent = 'NEW SUPPLIER';
+      $('[data-procurement-form-title]').textContent = 'Create supplier';
+      $('[data-procurement-form]').dataset.mode = 'supplier';
+      $('[data-procurement-form-submit]').textContent = 'Create supplier';
+      $('[data-procurement-form]').showModal();
+    });
+
+    $('[data-procurement-form]').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const body = Object.fromEntries([...new FormData(form).entries()].filter(([, v]) => String(v).trim()));
+      try {
+        await request('/procurement/suppliers', { method: 'POST', body: JSON.stringify(body) });
+        form.closest('dialog').close();
+        feedback('Supplier created.');
+        await loadSuppliers();
+      } catch (err) {
+        const errNode = $('[data-procurement-form-error]');
+        errNode.textContent = err.message;
+        errNode.hidden = false;
+      }
+    });
+
+    $$('[data-procurement-dialog-close]').forEach((btn) => btn.addEventListener('click', () => $('[data-procurement-dialog]').close()));
+
+    $('[data-procurement-new-requisition]').addEventListener('click', () => openEntityDialog('requisition', 'Create purchase requisition'));
+    $('[data-procurement-new-po]').addEventListener('click', () => openEntityDialog('purchase-order', 'Create purchase order'));
+    $('[data-procurement-new-grn]').addEventListener('click', () => openEntityDialog('grn', 'Create goods received note'));
+    $('[data-procurement-new-invoice]').addEventListener('click', () => openEntityDialog('invoice', 'Record supplier invoice'));
+
+    $('[data-procurement-entity-form]').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const kind = $('[data-procurement-entity-label]').textContent.toLowerCase();
+      try {
+        await submitEntity(kind, form);
+        form.closest('dialog').close();
+        feedback('Record created.');
+        await loadTab(activeTab);
+      } catch (err) {
+        const errNode = $('[data-procurement-entity-error]');
+        errNode.textContent = err.message;
+        errNode.hidden = false;
+      }
+    });
+    $$('[data-procurement-entity-close]').forEach((btn) => btn.addEventListener('click', () => $('[data-procurement-entity-dialog]').close()));
+
+    $('[data-procurement-req-rows]').addEventListener('click', async (event) => {
+      const btn = event.target.closest('[data-req-action]');
+      if (!btn) return;
+      try {
+        const status = btn.dataset.status;
+        if (status === 'draft') await request(`/procurement/requisitions/${btn.dataset.reqAction}/submit`, { method: 'POST', body: '{}' });
+        else if (status === 'submitted' || status === 'under_review') await request(`/procurement/requisitions/${btn.dataset.reqAction}/approve`, { method: 'POST', body: '{}' });
+        feedback('Requisition updated.');
+        await loadRequisitions();
+      } catch (err) { feedback(err.message, true); }
+    });
+
+    $('[data-procurement-po-rows]').addEventListener('click', async (event) => {
+      const btn = event.target.closest('[data-po-action]');
+      if (!btn) return;
+      try {
+        const status = btn.dataset.status;
+        if (status === 'draft') await request(`/procurement/purchase-orders/${btn.dataset.poAction}/submit`, { method: 'POST', body: '{}' });
+        else if (status === 'pending_approval') await request(`/procurement/purchase-orders/${btn.dataset.poAction}/approve`, { method: 'POST', body: '{}' });
+        else if (status === 'approved') await request(`/procurement/purchase-orders/${btn.dataset.poAction}/issue`, { method: 'POST', body: '{}' });
+        feedback('Purchase order updated.');
+        await loadPurchaseOrders();
+      } catch (err) { feedback(err.message, true); }
+    });
+
+    $('[data-procurement-grn-rows]').addEventListener('click', async (event) => {
+      const btn = event.target.closest('[data-grn-action]');
+      if (!btn) return;
+      try {
+        const status = btn.dataset.status;
+        if (status === 'pending_inspection') await request(`/procurement/grns/${btn.dataset.grnAction}/inspect`, { method: 'POST', body: JSON.stringify({ inspectionResult: 'accepted' }) });
+        else if (['pending_inspection', 'partially_accepted', 'partially_received'].includes(status)) await request(`/procurement/grns/${btn.dataset.grnAction}/confirm`, { method: 'POST', body: JSON.stringify({ reason: 'Frontend confirmation' }) });
+        feedback('GRN updated.');
+        await loadGrns();
+      } catch (err) { feedback(err.message, true); }
+    });
+
+    $('[data-procurement-invoice-rows]').addEventListener('click', async (event) => {
+      const btn = event.target.closest('[data-invoice-action]');
+      if (!btn) return;
+      try {
+        const status = btn.dataset.status;
+        if (status === 'pending_match' || status === 'matched_with_variance' || status === 'partially_matched' || status === 'disputed') await request(`/procurement/supplier-invoices/${btn.dataset.invoiceAction}/match`, { method: 'POST', body: '{}' });
+        else if (['matched', 'matched_with_variance', 'partially_matched'].includes(status)) await request(`/procurement/supplier-invoices/${btn.dataset.invoiceAction}/approve`, { method: 'POST', body: '{}' });
+        feedback('Invoice updated.');
+        await loadInvoices();
+      } catch (err) { feedback(err.message, true); }
+    });
+
+    $('[data-procurement-run-report]').addEventListener('click', loadReport);
+    $('[data-procurement-clear]').addEventListener('click', () => {
+      const search = $('[data-procurement-search]');
+      if (search) search.value = '';
+      const status = $('[data-procurement-status]');
+      if (status) status.value = '';
+      loadSuppliers();
+    });
+
+    window.addEventListener('auth:permissions-ready', initialize);
+    document.addEventListener('nesa:procurement-module-open', initialize);
+    if (auth.permissionsLoaded()) initialize();
+  </script>
+
+  <style is:global>
+    .procurement-workspace { display: grid; gap: 18px; }
+    .procurement-actions { display: flex; gap: 8px; }
+    .procurement-primary, .procurement-secondary, .procurement-toolbar button, .procurement-tabs button, .procurement-table td button, .procurement-dialog-actions button { min-height: 38px; padding: 0 13px; border: 1px solid var(--color-border); border-radius: 8px; background: #fff; color: var(--color-primary-dark); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .procurement-primary { border-color: var(--color-primary); background: var(--color-primary); color: #fff; }
+    .procurement-secondary { background: #fff; }
+    .procurement-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .procurement-summary article { display: grid; gap: 8px; padding: 14px; border: 1px solid var(--color-border); border-radius: 9px; background: #fff; }
+    .procurement-summary span { color: var(--color-text-muted); font-size: 10px; }
+    .procurement-summary strong { color: var(--color-primary-dark); font-size: 20px; }
+    .procurement-tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--color-border); }
+    .procurement-tabs button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: transparent; }
+    .procurement-tabs button.active { border-bottom-color: var(--color-secondary); color: var(--color-primary); }
+    .procurement-toolbar { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; border: 1px solid var(--color-border); border-bottom: 0; border-radius: 10px 10px 0 0; }
+    .procurement-toolbar input, .procurement-toolbar select { height: 38px; min-width: 170px; border: 1px solid var(--color-border); border-radius: 8px; padding: 0 9px; background: #fff; font: inherit; font-size: 12px; }
+    .procurement-table-scroll { width: 100%; overflow-x: auto; border: 1px solid var(--color-border); border-radius: 0 0 10px 10px; background: #fff; }
+    .procurement-table { width: 100%; min-width: 760px; border-collapse: collapse; }
+    .procurement-table th { height: 42px; padding: 8px 10px; border-bottom: 1px solid var(--color-border); background: #F7F9F8; color: #66756E; text-align: left; font-size: 10px; text-transform: uppercase; }
+    .procurement-table td { height: 48px; padding: 9px 10px; border-bottom: 1px solid #EEF1EF; color: #46574F; font-size: 12px; }
+    .procurement-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+    .procurement-card { border: 1px solid var(--color-border); border-radius: 10px; background: #fff; overflow: hidden; }
+    .procurement-card header { height: 52px; display: flex; align-items: center; padding: 0 18px; border-bottom: 1px solid var(--color-border); }
+    .procurement-card h2 { margin: 0; color: var(--color-primary-dark); font-size: 14px; }
+    .procurement-activity { list-style: none; margin: 0; padding: 12px 18px; display: grid; gap: 8px; color: #46574F; font-size: 12px; }
+    .procurement-feedback { margin: 0; padding: 10px 12px; border: 1px solid #B8D9C7; border-radius: 8px; background: #EFF8F3; color: #26624B; font-size: 12px; }
+    .procurement-feedback[data-error="true"] { border-color: #E9C1BC; background: #FFF1EF; color: #9B3B32; }
+    .procurement-dialog { max-width: 820px; width: calc(100vw - 28px); border: 0; border-radius: 12px; padding: 0; box-shadow: 0 20px 60px rgba(16, 45, 37, .24); }
+    .procurement-dialog-card { display: grid; gap: 14px; margin: 0; padding: 20px; }
+    .procurement-dialog-card header { display: flex; justify-content: space-between; }
+    .procurement-dialog-card header h2 { margin: 4px 0 0; color: var(--color-primary-dark); }
+    .procurement-dialog-card header button { width: 36px; height: 36px; border: 1px solid var(--color-border); border-radius: 8px; background: #fff; }
+    .procurement-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .procurement-form-grid label { display: grid; gap: 6px; color: #46574F; font-size: 12px; font-weight: 700; }
+    .procurement-form-grid input, .procurement-form-grid select, .procurement-form-grid textarea { min-height: 40px; border: 1px solid var(--color-border); border-radius: 8px; padding: 8px 9px; font: inherit; }
+    .procurement-wide { grid-column: 1 / -1; }
+    .procurement-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .procurement-form-error { margin: 0; padding: 9px; border-radius: 8px; background: #FFF1EF; color: #9B3B32; }
+    .procurement-report { border: 1px solid var(--color-border); border-radius: 10px; background: #fff; padding: 16px; }
+    @media (max-width: 1100px) { .procurement-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } .procurement-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 760px) { .procurement-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } .procurement-form-grid { grid-template-columns: 1fr; } .procurement-wide { grid-column: auto; } }
+  </style>
+</section>
