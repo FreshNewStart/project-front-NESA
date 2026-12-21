@@ -44,16 +44,18 @@ const tabs = [
   </section>
 
   <section class="procurement-panel" data-procurement-panel="suppliers" hidden>
-    <div class="procurement-toolbar">
-      <input type="search" placeholder="Search suppliers" data-procurement-search />
-      <select data-procurement-status><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="suspended">Suspended</option></select>
-      <button type="button" data-procurement-clear>Clear</button>
-    </div>
-    <div class="procurement-table-scroll">
-      <table class="procurement-table">
-        <thead><tr><th>Reference</th><th>Name</th><th>Category</th><th>Status</th><th>Officer</th><th>Last purchase</th><th>Actions</th></tr></thead>
-        <tbody data-procurement-supplier-rows><tr><td colspan="7">Loading suppliers…</td></tr></tbody>
-      </table>
+    <div data-supplier-directory>
+      <div class="procurement-toolbar">
+        <input type="search" placeholder="Search suppliers" data-procurement-search />
+        <select data-procurement-status><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="suspended">Suspended</option></select>
+        <button type="button" data-procurement-clear>Clear</button>
+      </div>
+      <div class="procurement-table-scroll">
+        <table class="procurement-table">
+          <thead><tr><th>Reference</th><th>Name</th><th>Category</th><th>Status</th><th>Officer</th><th>Last purchase</th><th>Actions</th></tr></thead>
+          <tbody data-procurement-supplier-rows><tr><td colspan="7">Loading suppliers…</td></tr></tbody>
+        </table>
+      </div>
     </div>
   </section>
 
@@ -168,8 +170,192 @@ const tabs = [
     </form>
   </dialog>
 
+  <dialog class="procurement-dialog procurement-profile-dialog" data-procurement-profile-dialog hidden>
+    <div class="procurement-dialog-card procurement-profile-card" data-procurement-profile-form>
+      <header>
+        <div>
+          <p class="section-label" data-procurement-profile-label>SUPPLIER PROFILE</p>
+          <h2 data-procurement-profile-title>Supplier profile</h2>
+          <p class="procurement-profile-ref" data-procurement-profile-ref></p>
+        </div>
+        <button type="button" data-procurement-profile-close aria-label="Close">×</button>
+      </header>
+
+      <nav class="procurement-profile-tabs" aria-label="Supplier profile sections">
+        <button type="button" class="active" data-profile-tab="overview">Overview</button>
+        <button type="button" data-profile-tab="contacts">Contacts</button>
+        <button type="button" data-profile-tab="documents">Documents</button>
+        <button type="button" data-profile-tab="products">Products &amp; pricing</button>
+        <button type="button" data-profile-tab="activity">Activity</button>
+      </nav>
+
+      <div class="procurement-profile-loading" data-profile-loading>Loading supplier profile…</div>
+
+      <section class="procurement-profile-panel" data-profile-panel="overview" hidden>
+        <div class="procurement-profile-grid">
+          <article class="procurement-profile-card">
+            <header><h3>Supplier details</h3></header>
+            <dl class="procurement-profile-list">
+              <dt>Reference</dt><dd data-profile-field="supplierReference">—</dd>
+              <dt>Registered business name</dt><dd data-profile-field="registeredBusinessName">—</dd>
+              <dt>Trading name</dt><dd data-profile-field="tradingName">—</dd>
+              <dt>Supplier type</dt><dd data-profile-field="supplierType">—</dd>
+              <dt>Category</dt><dd data-profile-field="supplierCategory">—</dd>
+              <dt>Status</dt><dd data-profile-field="supplierStatus">—</dd>
+              <dt>Registration number</dt><dd data-profile-field="registrationNumber">—</dd>
+              <dt>TIN</dt><dd data-profile-field="tin">—</dd>
+              <dt>Email</dt><dd data-profile-field="email">—</dd>
+              <dt>Phone</dt><dd data-profile-field="phone">—</dd>
+              <dt>Mobile</dt><dd data-profile-field="mobile">—</dd>
+              <dt>Default currency</dt><dd data-profile-field="defaultCurrency">—</dd>
+              <dt>Payment terms</dt><dd data-profile-field="defaultPaymentTerms">—</dd>
+            </dl>
+          </article>
+          <article class="procurement-profile-card">
+            <header><h3>Performance</h3></header>
+            <dl class="procurement-profile-list">
+              <dt>Performance score</dt><dd data-profile-field="performanceScore">—</dd>
+              <dt>Last purchase</dt><dd data-profile-field="lastPurchaseDate">—</dd>
+              <dt>Outstanding POs</dt><dd data-profile-field="outstandingPos">—</dd>
+            </dl>
+            <div class="procurement-profile-actions">
+              <button type="button" class="procurement-secondary" data-profile-action="edit">Edit supplier</button>
+              <button type="button" class="procurement-primary" data-profile-action="invite">Invite supplier</button>
+            </div>
+          </article>
+        </div>
+        <div class="procurement-profile-full">
+          <article class="procurement-profile-card">
+            <header><h3>Addresses</h3></header>
+            <div class="procurement-profile-addresses" data-profile-field="addresses"><p class="procurement-profile-empty">No addresses on record.</p></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="procurement-profile-panel" data-profile-panel="contacts" hidden>
+        <div class="procurement-profile-toolbar">
+          <button type="button" class="procurement-primary" data-profile-contact-add hidden>Add contact</button>
+        </div>
+        <div class="procurement-table-scroll" style="border:0;">
+          <table class="procurement-table">
+            <thead><tr><th>Name</th><th>Position</th><th>Department</th><th>Email</th><th>Phone</th><th>Type</th><th>Primary</th><th>Active</th><th>Actions</th></tr></thead>
+            <tbody data-profile-contact-rows><tr><td colspan="9">Loading contacts…</td></tr></tbody>
+          </table>
+        </div>
+        <dialog class="procurement-dialog" data-profile-contact-dialog>
+          <form class="procurement-dialog-card" data-profile-contact-form>
+            <header>
+              <div><p class="section-label">SUPPLIER CONTACT</p><h2 data-profile-contact-title>Add contact</h2></div>
+              <button type="button" data-profile-contact-close aria-label="Close">×</button>
+            </header>
+            <div class="procurement-form-grid">
+              <label>Full name<input name="fullName" maxlength="200" required /></label>
+              <label>Position<input name="position" maxlength="100" /></label>
+              <label>Department<input name="department" maxlength="100" /></label>
+              <label>Contact type<input name="contactType" value="General Enquiries" maxlength="100" /></label>
+              <label>Email<input name="email" type="email" maxlength="254" /></label>
+              <label>Telephone<input name="telephone" maxlength="40" /></label>
+              <label>Mobile<input name="mobile" maxlength="40" /></label>
+              <label>Primary contact<input type="checkbox" name="isPrimary" /></label>
+              <label>Active<input type="checkbox" name="isActive" checked /></label>
+              <label class="procurement-wide">Notes<textarea name="notes" maxlength="2000" rows="3"></textarea></label>
+            </div>
+            <input type="hidden" name="_id" />
+            <p class="procurement-form-error" data-profile-contact-error hidden></p>
+            <div class="procurement-dialog-actions"><button type="button" data-profile-contact-close>Cancel</button><button type="submit" class="procurement-primary">Save contact</button></div>
+          </form>
+        </dialog>
+      </section>
+
+      <section class="procurement-profile-panel" data-profile-panel="documents" hidden>
+        <div class="procurement-profile-toolbar">
+          <button type="button" class="procurement-primary" data-profile-document-add hidden>Add document metadata</button>
+        </div>
+        <div class="procurement-table-scroll" style="border:0;">
+          <table class="procurement-table">
+            <thead><tr><th>Document name</th><th>Type</th><th>Reference</th><th>Issue date</th><th>Expiry date</th><th>Verification</th><th>Uploaded</th><th>Actions</th></tr></thead>
+            <tbody data-profile-document-rows><tr><td colspan="8">Loading documents…</td></tr></tbody>
+          </table>
+        </div>
+        <dialog class="procurement-dialog" data-profile-document-dialog>
+          <form class="procurement-dialog-card" data-profile-document-form>
+            <header>
+              <div><p class="section-label">SUPPLIER DOCUMENT</p><h2 data-profile-document-title>Save document metadata</h2></div>
+              <button type="button" data-profile-document-close aria-label="Close">×</button>
+            </header>
+            <div class="procurement-form-grid">
+              <label>Document name<input name="name" maxlength="250" required /></label>
+              <label>Document type<input name="documentType" maxlength="100" required /></label>
+              <label>Reference number<input name="fileReference" maxlength="100" /></label>
+              <label>Issue date<input name="issueDate" type="date" /></label>
+              <label>Expiry date<input name="expiryDate" type="date" /></label>
+              <label>Verification status<select name="verificationStatus"><option value="pending">Pending</option><option value="verified">Verified</option><option value="rejected">Rejected</option></select></label>
+              <label class="procurement-wide">Notes<textarea name="notes" maxlength="2000" rows="3"></textarea></label>
+            </div>
+            <input type="hidden" name="_id" />
+            <p class="procurement-form-error" data-profile-document-error hidden></p>
+            <div class="procurement-dialog-actions"><button type="button" data-profile-document-close>Cancel</button><button type="submit" class="procurement-primary">Save document</button></div>
+          </form>
+        </dialog>
+      </section>
+
+      <section class="procurement-profile-panel" data-profile-panel="products" hidden>
+        <div class="procurement-profile-toolbar">
+          <button type="button" class="procurement-primary" data-profile-product-add hidden>Add product</button>
+        </div>
+        <div class="procurement-table-scroll" style="border:0;">
+          <table class="procurement-table">
+            <thead><tr><th>Inventory item</th><th>Supplier code</th><th>Description</th><th>UOM</th><th>Unit price</th><th>Currency</th><th>MOQ</th><th>Lead time (days)</th><th>Active</th><th>Actions</th></tr></thead>
+            <tbody data-profile-product-rows><tr><td colspan="10">Loading products…</td></tr></tbody>
+          </table>
+        </div>
+        <dialog class="procurement-dialog" data-profile-product-dialog>
+          <form class="procurement-dialog-card" data-profile-product-form>
+            <header>
+              <div><p class="section-label">SUPPLIER PRODUCT</p><h2 data-profile-product-title>Add product</h2></div>
+              <button type="button" data-profile-product-close aria-label="Close">×</button>
+            </header>
+            <div class="procurement-form-grid">
+              <label>Inventory item<select name="inventoryItemId"><option value="">Select inventory item…</option></select></label>
+              <label>Supplier product code<input name="supplierProductCode" maxlength="100" /></label>
+              <label>Description<input name="description" maxlength="500" required /></label>
+              <label>Specifications<input name="specifications" maxlength="2000" /></label>
+              <label>Unit of measure<input name="unitOfMeasurement" value="EA" maxlength="50" /></label>
+              <label>Unit price<input name="unitPrice" type="number" min="0" step="0.01" value="0" /></label>
+              <label>Currency<input name="currency" value="PGK" maxlength="10" /></label>
+              <label>Tax treatment<select name="taxTreatment"><option value="taxable">Taxable</option><option value="exempt">Exempt</option><option value="zero_rated">Zero rated</option><option value="non_recoverable">Non-recoverable</option></select></label>
+              <label>Minimum order qty<input name="minimumOrderQuantity" type="number" min="0" step="0.01" value="0" /></label>
+              <label>Lead time (days)<input name="standardLeadTimeDays" type="number" min="0" value="0" /></label>
+              <label>Effective date<input name="effectiveDate" type="date" /></label>
+              <label>Expiry date<input name="expiryDate" type="date" /></label>
+              <label>Preferred<input type="checkbox" name="isPreferred" /></label>
+              <label>Active<input type="checkbox" name="isActive" checked /></label>
+            </div>
+            <input type="hidden" name="_id" />
+            <p class="procurement-form-error" data-profile-product-error hidden></p>
+            <div class="procurement-dialog-actions"><button type="button" data-profile-product-close>Cancel</button><button type="submit" class="procurement-primary">Save product</button></div>
+          </form>
+        </dialog>
+      </section>
+
+      <section class="procurement-profile-panel" data-profile-panel="activity" hidden>
+        <div class="procurement-profile-toolbar">
+          <select data-profile-activity-type><option value="">All activity</option><option value="purchase_order">Purchase orders</option><option value="goods_received_note">Goods received</option><option value="supplier_invoice">Supplier invoices</option><option value="supplier_quotation">Supplier quotations</option></select>
+        </div>
+        <div class="procurement-table-scroll" style="border:0;">
+          <table class="procurement-table">
+            <thead><tr><th>Reference</th><th>Type</th><th>Status</th><th>Date</th><th>Total</th><th>Actions</th></tr></thead>
+            <tbody data-profile-activity-rows><tr><td colspan="6">Loading activity…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </dialog>
+
   <script>
     import { request } from '../scripts/api.js';
+    import { config } from '../scripts/config.js';
     import { auth } from '../scripts/auth.js';
     import { hasPermission, hasAnyPermission } from '../scripts/permissions.js';
 
@@ -178,14 +364,16 @@ const tabs = [
     let activeTab = 'dashboard';
     let initialized = false;
     let searchTimer;
+    let profileSupplierId = null;
+    let profileSupplierData = null;
 
     function escapeHtml(value) {
       const node = document.createElement('span');
       node.textContent = value === null || value === undefined || value === '' ? '—' : String(value);
       return node.innerHTML;
     }
-    function money(value) {
-      return `PGK ${Number(value || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    function money(value, currency = 'PGK') {
+      return `${currency} ${Number(value || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     }
     function feedback(message, isError = false) {
       const node = $('[data-procurement-feedback]');
@@ -193,7 +381,97 @@ const tabs = [
       node.hidden = !message;
       node.dataset.error = String(isError);
     }
-    function entityFields(kind) {
+
+    async function apiSelectOptions(endpoint) {
+      try {
+        const result = await request(endpoint);
+        const data = result.data || {};
+        if (Array.isArray(data.suppliers)) return data.suppliers;
+        if (Array.isArray(data.items)) return data.items;
+        if (Array.isArray(data.warehouses)) return data.warehouses;
+        if (Array.isArray(data.locations)) return data.locations;
+        if (Array.isArray(data.requisitions)) return data.requisitions;
+        if (Array.isArray(data.rfqs)) return data.rfqs;
+        if (Array.isArray(data.purchaseOrders)) return data.purchaseOrders;
+        if (Array.isArray(data.invoices)) return data.invoices;
+        if (Array.isArray(data.grns)) return data.grns;
+        if (Array.isArray(data.quotations)) return data.quotations;
+        if (Array.isArray(data)) return data;
+        return [];
+      } catch (err) {
+        return [];
+      }
+    }
+
+    async function loadSelectOptions() {
+      const suppliers = await apiSelectOptions('/procurement/suppliers?pageSize=200', 'suppliers');
+      const requisitions = await apiSelectOptions('/procurement/requisitions?pageSize=200', 'items');
+      const rfqs = await apiSelectOptions('/procurement/rfqs?pageSize=200', 'items');
+      const quotations = await apiSelectOptions('/procurement/supplier-quotations?pageSize=200', 'items');
+      const purchaseOrders = await apiSelectOptions('/procurement/purchase-orders?pageSize=200', 'items');
+      const grns = await apiSelectOptions('/procurement/grns?pageSize=200', 'items');
+      const warehouses = await apiSelectOptions('/inventory/warehouses?pageSize=200', 'items');
+      const locations = await apiSelectOptions('/inventory/locations?pageSize=200', 'items');
+      const inventoryItems = await apiSelectOptions('/inventory/items?pageSize=200', 'items');
+      return { suppliers, requisitions, rfqs, quotations, purchaseOrders, grns, warehouses, locations, inventoryItems };
+    }
+
+    function renderSupplierSelect(selectEl, suppliers, selectedId, placeholder = 'Select supplier…') {
+      selectEl.innerHTML = `<option value="">${escapeHtml(placeholder)}</option>` + suppliers.map((s) => `<option value="${escapeHtml(s._id)}" ${String(s._id) === String(selectedId) ? 'selected' : ''}>${escapeHtml(s.supplierReference)} — ${escapeHtml(s.registeredBusinessName || s.tradingName)}</option>`).join('');
+    }
+
+    function renderSupplierSelectHtml(suppliers) {
+      return `<option value="">Select supplier…</option>` + suppliers.map((s) => `<option value="${escapeHtml(s._id)}">${escapeHtml(s.supplierReference)} — ${escapeHtml(s.registeredBusinessName || s.tradingName)}</option>`).join('');
+    }
+
+    function renderPurchaseOrderSelectHtml(orders) {
+      return `<option value="">Select purchase order…</option>` + orders.map((p) => `<option value="${escapeHtml(p._id)}">${escapeHtml(p.purchaseOrderReference)} — ${escapeHtml(p.supplier?.registeredBusinessName || p.supplier)}</option>`).join('');
+    }
+
+    function renderWarehouseSelectHtml(warehouses) {
+      return `<option value="">Select warehouse…</option>` + warehouses.map((w) => `<option value="${escapeHtml(w._id)}">${escapeHtml(w.name || w.warehouseReference || 'Warehouse')}</option>`).join('');
+    }
+
+    function renderLocationSelectHtml(locations) {
+      return `<option value="">Select storage location…</option>` + locations.map((l) => `<option value="${escapeHtml(l._id)}">${escapeHtml(l.locationCode || l.locationName || l.name || 'Storage location')}</option>`).join('');
+    }
+
+    function renderQuotationSelectHtml(quotations) {
+      return `<option value="">Select supplier quotation…</option>` + quotations.map((q) =>
+        `<option value="${escapeHtml(q._id)}">${escapeHtml(q.quotationReference || q.supplierQuotationReference || 'Quotation')} — ${escapeHtml(q.supplier?.registeredBusinessName || q.supplier?.tradingName || '')}</option>`
+      ).join('');
+    }
+
+    function renderInventorySelect(selectEl, items, selectedId, placeholder = 'Select inventory item…') {
+      selectEl.innerHTML = `<option value="">${escapeHtml(placeholder)}</option>` + items.map((i) => `<option value="${escapeHtml(i._id)}" ${String(i._id) === String(selectedId) ? 'selected' : ''}>${escapeHtml(i.itemCode || i.name || 'Item')}</option>`).join('');
+    }
+
+    function renderRequisitionSelect(selectEl, requisitions, selectedId, placeholder = 'Select requisition…') {
+      selectEl.innerHTML = `<option value="">${escapeHtml(placeholder)}</option>` + requisitions.map((r) => `<option value="${escapeHtml(r._id)}" ${String(r._id) === String(selectedId) ? 'selected' : ''}>${escapeHtml(r.requisitionReference)} — ${escapeHtml(r.requestingDepartment)}</option>`).join('');
+    }
+
+    function renderRfqSelect(selectEl, rfqs, selectedId, placeholder = 'Select RFQ…') {
+      selectEl.innerHTML = `<option value="">${escapeHtml(placeholder)}</option>` + rfqs.map((r) => `<option value="${escapeHtml(r._id)}" ${String(r._id) === String(selectedId) ? 'selected' : ''}>${escapeHtml(r.rfqReference)} — ${escapeHtml(r.requestingDepartment)}</option>`).join('');
+    }
+
+    function renderRequisitionSelectHtml(requisitions) {
+      return `<option value="">Select requisition…</option>` + requisitions.map((r) =>
+        `<option value="${escapeHtml(r._id)}">${escapeHtml(r.requisitionReference)} — ${escapeHtml(r.requestingDepartment)}</option>`
+      ).join('');
+    }
+
+    function renderRfqSelectHtml(rfqs) {
+      return `<option value="">Select RFQ…</option>` + rfqs.map((r) =>
+        `<option value="${escapeHtml(r._id)}">${escapeHtml(r.rfqReference)} — ${escapeHtml(r.requestingDepartment)}</option>`
+      ).join('');
+    }
+
+    function renderPurchaseOrderSelect(selectEl, orders, selectedId, placeholder = 'Select purchase order…') {
+      selectEl.innerHTML = `<option value="">${escapeHtml(placeholder)}</option>` + orders.map((p) => `<option value="${escapeHtml(p._id)}" ${String(p._id) === String(selectedId) ? 'selected' : ''}>${escapeHtml(p.purchaseOrderReference)} — ${escapeHtml(p.supplier?.registeredBusinessName || p.supplier)}</option>`).join('');
+    }
+
+    function entityFields(kind, options = {}) {
+      const { suppliers = [], requisitions = [], rfqs = [], quotations = [], purchaseOrders = [], warehouses = [], locations = [], inventoryItems = [], grns = [] } = options;
       if (kind === 'requisition') {
         return `
           <label>Requesting department<input name="requestingDepartment" maxlength="100" required /></label>
@@ -208,22 +486,27 @@ const tabs = [
       }
       if (kind === 'purchase-order') {
         return `
-          <label>Supplier id<input name="supplier" maxlength="24" required /></label>
+          <label>Supplier<select name="supplier" required>${renderSupplierSelectHtml(suppliers)}</select></label>
+          <label>Requisition<select name="relatedRequisition">${renderRequisitionSelectHtml(requisitions)}</select></label>
+          <label>RFQ<select name="relatedRfqs">${renderRfqSelectHtml(rfqs)}</select></label>
+          <label>Supplier quotation<select name="selectedSupplierQuotation">${renderQuotationSelectHtml(quotations)}</select></label>
+          <label>Warehouse<select name="warehouseId">${renderWarehouseSelectHtml(warehouses)}</select></label>
+          <label>Storage location<select name="defaultStorageLocationId">${renderLocationSelectHtml(locations)}</select></label>
           <label>Required delivery date<input name="requiredDeliveryDate" type="date" required /></label>
           <label>Delivery location<input name="deliveryLocation" maxlength="300" required /></label>
-          <label>Description<input name="lineDescription" maxlength="500" required /></label>
+          <label class="procurement-wide">Line description<input name="lineDescription" maxlength="500" required /></label>
           <label>Quantity ordered<input name="lineQuantity" type="number" min="0.0001" step="0.01" required /></label>
           <label>Unit price<input name="lineUnitPrice" type="number" min="0" step="0.01" required /></label>
         `;
       }
       if (kind === 'grn') {
         return `
-          <label>Supplier id<input name="supplier" maxlength="24" required /></label>
-          <label>Purchase order id<input name="purchaseOrder" maxlength="24" required /></label>
-          <label>Receiving warehouse id<input name="warehouseId" maxlength="24" required /></label>
+          <label>Supplier<select name="supplier" required>${renderSupplierSelectHtml(suppliers)}</select></label>
+          <label>Purchase order<select name="purchaseOrder" required>${renderPurchaseOrderSelectHtml(purchaseOrders)}</select></label>
+          <label>Receiving warehouse<select name="warehouseId" required>${renderWarehouseSelectHtml(warehouses)}</select></label>
           <label>Receiving location<input name="receivingLocation" maxlength="300" required /></label>
           <label>Delivery date<input name="deliveryDate" type="date" required /></label>
-          <label>Description<input name="lineDescription" maxlength="500" required /></label>
+          <label class="procurement-wide">Line description<input name="lineDescription" maxlength="500" required /></label>
           <label>Quantity delivered<input name="lineDelivered" type="number" min="0" step="0.01" required /></label>
           <label>Quantity accepted<input name="lineAccepted" type="number" min="0" step="0.01" required /></label>
           <label>Quantity rejected<input name="lineRejected" type="number" min="0" step="0.01" value="0" /></label>
@@ -231,16 +514,15 @@ const tabs = [
       }
       if (kind === 'invoice') {
         return `
-          <label>Supplier id<input name="supplier" maxlength="24" required /></label>
-          <label>Purchase order id<input name="purchaseOrder" maxlength="24" /></label>
+          <label>Supplier<select name="supplier" required>${renderSupplierSelectHtml(suppliers)}</select></label>
+          <label>Purchase order<select name="purchaseOrder">${renderPurchaseOrderSelectHtml(purchaseOrders)}</select></label>
           <label>Supplier invoice number<input name="supplierInvoiceNumber" maxlength="100" required /></label>
           <label>Supplier invoice date<input name="supplierInvoiceDate" type="date" required /></label>
-          <label>Description<input name="lineDescription" maxlength="500" required /></label>
+          <label class="procurement-wide">Line description<input name="lineDescription" maxlength="500" required /></label>
           <label>Quantity invoiced<input name="lineQuantity" type="number" min="0" step="0.01" required /></label>
           <label>Unit price<input name="lineUnitPrice" type="number" min="0" step="0.01" required /></label>
         `;
       }
-      return '';
     }
 
     function renderSummary(overview) {
@@ -350,7 +632,10 @@ const tabs = [
           <td>${escapeHtml(p.status)}</td>
           <td>${money(p.grandTotal)}</td>
           <td>${p.orderDate ? escapeHtml(new Date(p.orderDate).toLocaleDateString()) : '—'}</td>
-          <td><button type="button" data-po-action="${escapeHtml(p._id)}" data-status="${escapeHtml(p.status)}">Submit/Approve/Issue</button></td>
+          <td>
+            <button type="button" data-po-action="${escapeHtml(p._id)}" data-status="${escapeHtml(p.status)}">Submit/Approve/Issue</button>
+            <button type="button" data-po-pdf="${escapeHtml(p._id)}" data-po-ref="${escapeHtml(p.purchaseOrderReference)}" class="procurement-secondary">PDF</button>
+          </td>
         </tr>`);
         $('[data-procurement-po-rows]').innerHTML = rows.length ? rows.join('') : '<tr><td colspan="6">No purchase orders found.</td></tr>';
       } catch (err) {
@@ -368,7 +653,10 @@ const tabs = [
           <td>${escapeHtml(g.purchaseOrder?.purchaseOrderReference || '—')}</td>
           <td>${escapeHtml(g.overallReceivingStatus)}</td>
           <td>${g.receivingDate ? escapeHtml(new Date(g.receivingDate).toLocaleDateString()) : '—'}</td>
-          <td><button type="button" data-grn-action="${escapeHtml(g._id)}" data-status="${escapeHtml(g.overallReceivingStatus)}">Inspect/Confirm</button></td>
+          <td>
+            <button type="button" data-grn-action="${escapeHtml(g._id)}" data-status="${escapeHtml(g.overallReceivingStatus)}">Inspect/Confirm</button>
+            <button type="button" data-grn-pdf="${escapeHtml(g._id)}" data-grn-ref="${escapeHtml(g.grnReference)}" class="procurement-secondary">PDF</button>
+          </td>
         </tr>`);
         $('[data-procurement-grn-rows]').innerHTML = rows.length ? rows.join('') : '<tr><td colspan="6">No goods received notes found.</td></tr>';
       } catch (err) {
@@ -422,6 +710,7 @@ const tabs = [
 
     async function loadTab(tab) {
       activeTab = tab;
+      closeSupplierProfile(false);
       $$('[data-procurement-panel]').forEach((panel) => { panel.hidden = panel.dataset.procurementPanel !== tab; });
       $$('[data-procurement-tab]').forEach((btn) => btn.classList.toggle('active', btn.dataset.procurementTab === tab));
       if (tab === 'dashboard') await loadDashboard();
@@ -433,11 +722,202 @@ const tabs = [
       if (tab === 'reports') await loadReport();
     }
 
+    function closeSupplierProfile(returnToDashboard = false) {
+      const dialog = $('[data-procurement-profile-dialog]');
+      const directory = $('[data-supplier-directory]');
+      if (dialog?.open) dialog.close();
+      if (dialog) dialog.hidden = true;
+      if (directory) directory.hidden = false;
+      profileSupplierId = null;
+      profileSupplierData = null;
+      if (returnToDashboard) loadTab('dashboard');
+    }
+
+    // Supplier profile
+    async function loadSupplierProfile(supplierId) {
+      const dialog = $('[data-procurement-profile-dialog]');
+      const loading = $('[data-profile-loading]');
+      const directory = $('[data-supplier-directory]');
+      profileSupplierId = supplierId;
+      profileSupplierData = null;
+      if (directory) directory.hidden = true;
+      dialog.hidden = false;
+      $$('[data-profile-panel]').forEach((panel) => panel.hidden = true);
+      loading.hidden = false;
+      if (!dialog.open) dialog.show();
+      try {
+        const result = await request(`/procurement/suppliers/${supplierId}`);
+        if (profileSupplierId !== supplierId) return;
+        const supplier = result.data?.supplier;
+        if (!supplier) throw new Error('Supplier not found');
+        profileSupplierData = supplier;
+        $('[data-procurement-profile-title]').textContent = `Supplier profile — ${escapeHtml(supplier.registeredBusinessName || supplier.supplierReference)}`;
+        $('[data-procurement-profile-ref]').textContent = supplier.supplierReference;
+        $('[data-profile-field="supplierReference"]').textContent = supplier.supplierReference;
+        $('[data-profile-field="registeredBusinessName"]').textContent = supplier.registeredBusinessName;
+        $('[data-profile-field="tradingName"]').textContent = supplier.tradingName || '—';
+        $('[data-profile-field="supplierType"]').textContent = supplier.supplierType || '—';
+        $('[data-profile-field="supplierCategory"]').textContent = supplier.supplierCategory?.name || '—';
+        $('[data-profile-field="supplierStatus"]').textContent = supplier.supplierStatus;
+        $('[data-profile-field="registrationNumber"]').textContent = supplier.registrationNumber || '—';
+        $('[data-profile-field="tin"]').textContent = supplier.tin || '—';
+        $('[data-profile-field="email"]').textContent = supplier.email || '—';
+        $('[data-profile-field="phone"]').textContent = supplier.phone || '—';
+        $('[data-profile-field="mobile"]').textContent = supplier.mobile || '—';
+        $('[data-profile-field="defaultCurrency"]').textContent = supplier.defaultCurrency || '—';
+        $('[data-profile-field="defaultPaymentTerms"]').textContent = supplier.defaultPaymentTerms || '—';
+        $('[data-profile-field="performanceScore"]').textContent = supplier.performanceScore ?? '—';
+        $('[data-profile-field="lastPurchaseDate"]').textContent = supplier.lastPurchaseDate ? new Date(supplier.lastPurchaseDate).toLocaleDateString() : '—';
+        $('[data-profile-field="outstandingPos"]').textContent = '—';
+
+        const addresses = $('[data-profile-field="addresses"]');
+        if (supplier.addresses && supplier.addresses.length) {
+          addresses.innerHTML = supplier.addresses.map((a) => `<div><strong>${escapeHtml(a.label || a.type)}:</strong> ${escapeHtml(a.line1 || '')} ${escapeHtml(a.line2 || '')}, ${escapeHtml(a.city || '')}, ${escapeHtml(a.province || '')} ${escapeHtml(a.postalCode || '')}</div>`).join('');
+        } else {
+          addresses.innerHTML = '<p class="procurement-profile-empty">No addresses on record.</p>';
+        }
+
+        loading.hidden = true;
+        $$('[data-profile-panel]').forEach((panel) => panel.hidden = true);
+        $('[data-profile-panel="overview"]').hidden = false;
+        $$('[data-profile-tab]').forEach((btn) => btn.classList.toggle('active', btn.dataset.profileTab === 'overview'));
+      } catch (err) {
+        loading.hidden = true;
+        feedback(err.message, true);
+      }
+    }
+
+    async function loadProfileContacts() {
+      try {
+        if (!profileSupplierData) {
+          const result = await request(`/procurement/suppliers/${profileSupplierId}`);
+          profileSupplierData = result.data?.supplier || null;
+        }
+        const supplier = profileSupplierData;
+        const contacts = Array.isArray(supplier?.contacts) ? supplier.contacts : [];
+        const tbody = $('[data-profile-contact-rows]');
+        tbody.innerHTML = contacts.map((c) => `<tr>
+          <td>${escapeHtml(c.fullName)}</td>
+          <td>${escapeHtml(c.position)}</td>
+          <td>${escapeHtml(c.department)}</td>
+          <td>${escapeHtml(c.email)}</td>
+          <td>${escapeHtml(c.telephone || c.mobile)}</td>
+          <td>${escapeHtml(c.contactType)}</td>
+          <td>${c.isPrimary ? 'Yes' : 'No'}</td>
+          <td>${c.isActive !== false ? 'Yes' : 'No'}</td>
+          <td><button type="button" data-profile-contact-edit="${escapeHtml(c._id)}">Edit</button></td>
+        </tr>`).join('') || '<tr><td colspan="9">No contacts on record.</td></tr>';
+      } catch (err) {
+        $('[data-profile-contact-rows]').innerHTML = '<tr><td colspan="9">Unable to load contacts.</td></tr>';
+      }
+    }
+
+    async function loadProfileDocuments() {
+      try {
+        if (!profileSupplierData) {
+          const result = await request(`/procurement/suppliers/${profileSupplierId}`);
+          profileSupplierData = result.data?.supplier || null;
+        }
+        const supplier = profileSupplierData;
+        const documents = Array.isArray(supplier?.documents) ? supplier.documents : [];
+        const tbody = $('[data-profile-document-rows]');
+        const now = new Date();
+        tbody.innerHTML = documents.map((d) => {
+          const expiry = d.expiryDate ? new Date(d.expiryDate) : null;
+          const expired = expiry && expiry < now;
+          const expiringSoon = expiry && !expired && expiry - now < 30 * 24 * 60 * 60 * 1000;
+          const badge = expired ? 'Expired' : expiringSoon ? 'Expiring soon' : (d.verificationStatus === 'verified' ? 'Verified' : 'Pending');
+          return `<tr>
+            <td>${escapeHtml(d.name)}</td>
+            <td>${escapeHtml(d.documentType)}</td>
+            <td>${escapeHtml(d.referenceNumber || d.fileReference || '—')}</td>
+            <td>${d.issueDate ? escapeHtml(new Date(d.issueDate).toLocaleDateString()) : '—'}</td>
+            <td>${d.expiryDate ? escapeHtml(new Date(d.expiryDate).toLocaleDateString()) : '—'}</td>
+            <td class="${expired || expiringSoon ? 'procurement-profile-warn' : ''}">${escapeHtml(d.verificationStatus)} ${badge ? `<br><small>${escapeHtml(badge)}</small>` : ''}</td>
+            <td>${d.uploadedAt ? escapeHtml(new Date(d.uploadedAt).toLocaleDateString()) : '—'}</td>
+            <td><button type="button" data-profile-document-edit="${escapeHtml(d._id)}">Edit</button></td>
+          </tr>`;
+        }).join('') || '<tr><td colspan="8">No documents on record.</td></tr>';
+      } catch (err) {
+        $('[data-profile-document-rows]').innerHTML = '<tr><td colspan="8">Unable to load documents.</td></tr>';
+      }
+    }
+
+    async function loadProfileProducts() {
+      try {
+        if (!profileSupplierData) {
+          const result = await request(`/procurement/suppliers/${profileSupplierId}`);
+          profileSupplierData = result.data?.supplier || null;
+        }
+        const supplier = profileSupplierData;
+        const products = Array.isArray(supplier?.products) ? supplier.products : [];
+        const tbody = $('[data-profile-product-rows]');
+        tbody.innerHTML = products.map((p) => `<tr>
+          <td>${escapeHtml(p.description)}</td>
+          <td>${escapeHtml(p.supplierProductCode)}</td>
+          <td>${escapeHtml(p.inventoryItemId ? 'Inventory item' : 'External')}</td>
+          <td>${escapeHtml(p.unitOfMeasurement)}</td>
+          <td>${money(p.unitPrice)}</td>
+          <td>${escapeHtml(p.currency)}</td>
+          <td>${escapeHtml(p.minimumOrderQuantity)}</td>
+          <td>${escapeHtml(p.standardLeadTimeDays)}</td>
+          <td>${p.isActive !== false ? 'Yes' : 'No'}</td>
+          <td><button type="button" data-profile-product-edit="${escapeHtml(p._id)}">Edit</button></td>
+        </tr>`).join('') || '<tr><td colspan="10">No products on record.</td></tr>';
+      } catch (err) {
+        $('[data-profile-product-rows]').innerHTML = '<tr><td colspan="10">Unable to load products.</td></tr>';
+      }
+    }
+
+    async function loadProfileActivity() {
+      try {
+        const type = $('[data-profile-activity-type]')?.value || '';
+        const poResult = await request('/procurement/purchase-orders?pageSize=200');
+        const grnResult = await request('/procurement/grns?pageSize=200');
+        const invResult = await request('/procurement/supplier-invoices?pageSize=200');
+        const quotationResult = await request('/procurement/supplier-quotations?pageSize=200');
+        const pos = Array.isArray(poResult.data?.purchaseOrders) ? poResult.data.purchaseOrders : [];
+        const grns = Array.isArray(grnResult.data?.grns) ? grnResult.data.grns : [];
+        const invs = Array.isArray(invResult.data?.invoices) ? invResult.data.invoices : [];
+        const quotations = Array.isArray(quotationResult.data?.quotations) ? quotationResult.data.quotations : [];
+        const activity = [];
+        const supplierIdOf = (value) => typeof value === 'object' && value ? String(value._id) : String(value);
+        pos.filter((p) => supplierIdOf(p.supplier) === String(profileSupplierId)).forEach((p) => activity.push({ ref: p.purchaseOrderReference, type: 'Purchase order', status: p.status, date: p.orderDate, total: p.grandTotal, id: p._id, kind: 'purchase_order' }));
+        grns.filter((g) => supplierIdOf(g.supplier) === String(profileSupplierId)).forEach((g) => activity.push({ ref: g.grnReference, type: 'Goods received', status: g.overallReceivingStatus, date: g.receivingDate, total: '—', id: g._id, kind: 'goods_received_note' }));
+        invs.filter((i) => supplierIdOf(i.supplier) === String(profileSupplierId)).forEach((i) => activity.push({ ref: i.supplierInvoiceReference, type: 'Supplier invoice', status: i.matchingStatus, date: i.receivedDate, total: i.invoiceTotal, id: i._id, kind: 'supplier_invoice' }));
+        quotations.filter((q) => supplierIdOf(q.supplier) === String(profileSupplierId)).forEach((q) => activity.push({ ref: q.quotationReference || q.supplierQuotationReference, type: 'Supplier quotation', status: q.status, date: q.quotationDate, total: q.grandTotal, id: q._id, kind: 'supplier_quotation' }));
+        activity.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+        const filtered = type ? activity.filter((a) => a.kind === type) : activity;
+        const tbody = $('[data-profile-activity-rows]');
+        tbody.innerHTML = filtered.map((a) => `<tr>
+          <td>${escapeHtml(a.ref)}</td>
+          <td>${escapeHtml(a.type)}</td>
+          <td>${escapeHtml(a.status)}</td>
+          <td>${a.date ? escapeHtml(new Date(a.date).toLocaleDateString()) : '—'}</td>
+          <td>${a.total === '—' ? '—' : money(a.total)}</td>
+          <td><button type="button" data-profile-activity-view="${escapeHtml(a.id)}" data-profile-activity-kind="${escapeHtml(a.kind)}">View</button></td>
+        </tr>`).join('') || '<tr><td colspan="6">No activity on record.</td></tr>';
+      } catch (err) {
+        $('[data-profile-activity-rows]').innerHTML = '<tr><td colspan="6">Unable to load activity.</td></tr>';
+      }
+    }
+
     function openEntityDialog(kind, title) {
       $('[data-procurement-entity-label]').textContent = kind.toUpperCase();
       $('[data-procurement-entity-title]').textContent = title;
-      $('[data-procurement-entity-fields]').innerHTML = entityFields(kind);
       $('[data-procurement-entity-error]').hidden = true;
+      loadSelectOptions().then((options) => {
+        $('[data-procurement-entity-fields]').innerHTML = entityFields(kind, options);
+        const warehouseSelect = $('[data-procurement-entity-fields] [name="warehouseId"]');
+        const locationSelect = $('[data-procurement-entity-fields] [name="defaultStorageLocationId"]');
+        if (warehouseSelect && locationSelect) {
+          warehouseSelect.addEventListener('change', async () => {
+            locationSelect.innerHTML = '<option value="">Loading storage locations…</option>';
+            const locations = await apiSelectOptions(`/inventory/locations?warehouseId=${encodeURIComponent(warehouseSelect.value)}`);
+            locationSelect.innerHTML = renderLocationSelectHtml(locations);
+          });
+        }
+      });
       $('[data-procurement-entity-dialog]').showModal();
     }
 
@@ -450,6 +930,7 @@ const tabs = [
         await request('/procurement/requisitions', { method: 'POST', body: JSON.stringify(body) });
       } else if (kind === 'purchase-order') {
         body.lineItems = [{ description: body.lineDescription, quantityOrdered: Number(body.lineQuantity), unitPrice: Number(body.lineUnitPrice), unitOfMeasurement: 'EA' }];
+        if (body.relatedRfqs) body.relatedRfqs = [body.relatedRfqs];
         delete body.lineDescription; delete body.lineQuantity; delete body.lineUnitPrice;
         await request('/procurement/purchase-orders', { method: 'POST', body: JSON.stringify(body) });
       } else if (kind === 'grn') {
@@ -463,14 +944,82 @@ const tabs = [
       }
     }
 
+    async function downloadPdf(endpoint, filename) {
+      try {
+        const token = auth.getAccessToken();
+        const headers = {};
+        if (token) headers.Authorization = `Bearer ${token}`;
+        const response = await fetch(`${config.apiUrl}${config.apiBasePath}${endpoint}`, {
+          headers,
+          credentials: 'include',
+        });
+        if (!response.ok) {
+          let message = 'Download failed';
+          try {
+            const payload = await response.json();
+            if (payload?.message) message = payload.message;
+          } catch {}
+          const err = new Error(message);
+          err.status = response.status;
+          throw err;
+        }
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        feedback('Document downloaded.');
+      } catch (err) {
+        feedback(err.message, true);
+      }
+    }
+
+    async function refreshProfileSupplier() {
+      if (!profileSupplierId) return;
+      const result = await request(`/procurement/suppliers/${profileSupplierId}`);
+      profileSupplierData = result.data?.supplier || null;
+    }
+
+    async function patchSupplierArray(field, entries) {
+      await request(`/procurement/suppliers/${profileSupplierId}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ [field]: entries }),
+      });
+      await refreshProfileSupplier();
+    }
+
+    async function loadProductInventorySelect(selectedId = '') {
+      const select = $('[data-profile-product-form] [name="inventoryItemId"]');
+      if (!select) return;
+      select.innerHTML = '<option value="">Loading inventory items…</option>';
+      const items = await apiSelectOptions('/inventory/items?pageSize=200');
+      select.innerHTML = '<option value="">Select inventory item…</option>' + items.map((item) =>
+        `<option value="${escapeHtml(item._id)}" ${String(item._id) === String(selectedId) ? 'selected' : ''}>${escapeHtml(item.itemCode || item.name)} — ${escapeHtml(item.name || 'Inventory item')}</option>`
+      ).join('');
+    }
+
     function initialize() {
       if (initialized) return;
       initialized = true;
+      const supplierPanel = $('[data-procurement-panel="suppliers"]');
+      const profileDialog = $('[data-procurement-profile-dialog]');
+      if (supplierPanel && profileDialog) supplierPanel.appendChild(profileDialog);
       $('[data-procurement-new-supplier]').hidden = !hasPermission('procurement.suppliers_create');
       $('[data-procurement-new-requisition]').hidden = !hasPermission('procurement.requisitions_create');
       $('[data-procurement-new-po]').hidden = !hasPermission('procurement.purchase_orders_create');
       $('[data-procurement-new-grn]').hidden = !hasPermission('procurement.grn_create');
       $('[data-procurement-new-invoice]').hidden = !hasPermission('procurement.invoices_record');
+      $('[data-profile-contact-add]').hidden = !hasPermission('procurement.suppliers_manage_contacts');
+      $('[data-profile-document-add]').hidden = !hasPermission('procurement.suppliers_manage_documents');
+      $('[data-profile-product-add]').hidden = !hasPermission('procurement.suppliers_manage_products');
+      const editSupplier = document.querySelector('[data-profile-action="edit"]');
+      const inviteSupplier = document.querySelector('[data-profile-action="invite"]');
+      if (editSupplier) editSupplier.hidden = !hasAnyPermission(['procurement.suppliers_edit', 'procurement.manage_suppliers']);
+      if (inviteSupplier) inviteSupplier.hidden = !hasPermission('procurement.manage_suppliers');
       loadTab('dashboard');
     }
 
@@ -490,10 +1039,17 @@ const tabs = [
       const form = event.currentTarget;
       const body = Object.fromEntries([...new FormData(form).entries()].filter(([, v]) => String(v).trim()));
       try {
-        await request('/procurement/suppliers', { method: 'POST', body: JSON.stringify(body) });
+        if (form.dataset.mode === 'edit') {
+          await request(`/procurement/suppliers/${profileSupplierId}`, { method: 'PATCH', body: JSON.stringify(body) });
+          feedback('Supplier updated.');
+          profileSupplierData = null;
+          await loadSupplierProfile(profileSupplierId);
+        } else {
+          await request('/procurement/suppliers', { method: 'POST', body: JSON.stringify(body) });
+          feedback('Supplier created.');
+          await loadSuppliers();
+        }
         form.closest('dialog').close();
-        feedback('Supplier created.');
-        await loadSuppliers();
       } catch (err) {
         const errNode = $('[data-procurement-form-error]');
         errNode.textContent = err.message;
@@ -538,9 +1094,13 @@ const tabs = [
     });
 
     $('[data-procurement-po-rows]').addEventListener('click', async (event) => {
-      const btn = event.target.closest('[data-po-action]');
+      const btn = event.target.closest('[data-po-action], [data-po-pdf]');
       if (!btn) return;
       try {
+        if (btn.dataset.poPdf) {
+          await downloadPdf(`/procurement/purchase-orders/${btn.dataset.poPdf}/pdf`, `${btn.dataset.poRef || 'PO'}.pdf`);
+          return;
+        }
         const status = btn.dataset.status;
         if (status === 'draft') await request(`/procurement/purchase-orders/${btn.dataset.poAction}/submit`, { method: 'POST', body: '{}' });
         else if (status === 'pending_approval') await request(`/procurement/purchase-orders/${btn.dataset.poAction}/approve`, { method: 'POST', body: '{}' });
@@ -551,9 +1111,13 @@ const tabs = [
     });
 
     $('[data-procurement-grn-rows]').addEventListener('click', async (event) => {
-      const btn = event.target.closest('[data-grn-action]');
+      const btn = event.target.closest('[data-grn-action], [data-grn-pdf]');
       if (!btn) return;
       try {
+        if (btn.dataset.grnPdf) {
+          await downloadPdf(`/procurement/grns/${btn.dataset.grnPdf}/pdf`, `${btn.dataset.grnRef || 'GRN'}.pdf`);
+          return;
+        }
         const status = btn.dataset.status;
         if (status === 'pending_inspection') await request(`/procurement/grns/${btn.dataset.grnAction}/inspect`, { method: 'POST', body: JSON.stringify({ inspectionResult: 'accepted' }) });
         else if (['pending_inspection', 'partially_accepted', 'partially_received'].includes(status)) await request(`/procurement/grns/${btn.dataset.grnAction}/confirm`, { method: 'POST', body: JSON.stringify({ reason: 'Frontend confirmation' }) });
@@ -573,6 +1137,249 @@ const tabs = [
         await loadInvoices();
       } catch (err) { feedback(err.message, true); }
     });
+
+    // Supplier profile view
+    $('[data-procurement-supplier-rows]').addEventListener('click', async (event) => {
+      const btn = event.target.closest('[data-procurement-view-supplier]');
+      if (!btn) return;
+      await loadSupplierProfile(btn.dataset.procurementViewSupplier);
+    });
+
+    // Profile tabs
+    $$('[data-profile-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        $$('[data-profile-tab]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        $$('[data-profile-panel]').forEach((panel) => panel.hidden = true);
+        const panel = btn.dataset.profileTab;
+        $('[data-profile-panel="' + panel + '"]').hidden = false;
+        if (panel === 'contacts') loadProfileContacts();
+        if (panel === 'documents') loadProfileDocuments();
+        if (panel === 'products') loadProfileProducts();
+        if (panel === 'activity') loadProfileActivity();
+      });
+    });
+
+    $('[data-procurement-profile-close]').addEventListener('click', () => {
+      closeSupplierProfile(true);
+    });
+    $('[data-procurement-profile-dialog]').addEventListener('cancel', (event) => {
+      event.preventDefault();
+      closeSupplierProfile(true);
+    });
+
+    document.querySelector('[data-profile-action="edit"]')?.addEventListener('click', () => {
+      if (!profileSupplierData) return;
+      const form = $('[data-procurement-form]');
+      form.reset();
+      form.dataset.mode = 'edit';
+      $('[data-procurement-form-label]').textContent = 'EDIT SUPPLIER';
+      $('[data-procurement-form-title]').textContent = 'Edit supplier';
+      $('[data-procurement-form-submit]').textContent = 'Save supplier';
+      const supplier = profileSupplierData;
+      Object.entries(supplier).forEach(([key, value]) => {
+        if (key === 'supplierCategory') value = typeof value === 'object' && value ? value._id : value;
+        const field = form.elements[key];
+        if (!field) return;
+        if (field.type === 'checkbox') field.checked = Boolean(value);
+        else if (value !== null && typeof value !== 'object') field.value = value;
+      });
+      $('[data-procurement-dialog]').showModal();
+    });
+
+    document.querySelector('[data-profile-action="invite"]')?.addEventListener('click', async () => {
+      if (!profileSupplierId) return;
+      try {
+        await request(`/procurement/suppliers/${profileSupplierId}/invite`, { method: 'POST', body: '{}' });
+        feedback('Supplier invitation sent.');
+      } catch (err) { feedback(err.message, true); }
+    });
+
+    // Profile contact add/edit
+    $('[data-profile-contact-add]').addEventListener('click', () => {
+      $('[data-profile-contact-title]').textContent = 'Add contact';
+      $('[data-profile-contact-form]').reset();
+      $('[data-profile-contact-form]').dataset.mode = 'add';
+      $('[data-profile-contact-form] [name="_id"]').value = '';
+      $('[data-profile-contact-dialog]').showModal();
+    });
+
+    $('[data-profile-contact-rows]').addEventListener('click', (event) => {
+      const btn = event.target.closest('[data-profile-contact-edit]');
+      if (!btn || !profileSupplierData) return;
+      const contact = (profileSupplierData.contacts || []).find((item) => String(item._id) === String(btn.dataset.profileContactEdit));
+      if (!contact) return;
+      const form = $('[data-profile-contact-form]');
+      form.reset();
+      form.dataset.mode = 'edit';
+      $('[data-profile-contact-title]').textContent = 'Edit contact';
+      Object.entries(contact).forEach(([key, value]) => {
+        const field = form.elements[key];
+        if (!field) return;
+        if (field.type === 'checkbox') field.checked = Boolean(value);
+        else if (value !== null && typeof value !== 'object') field.value = value;
+      });
+      form.elements._id.value = contact._id;
+      $('[data-profile-contact-dialog]').showModal();
+    });
+
+    $$('[data-profile-contact-close]').forEach((btn) => btn.addEventListener('click', () => $('[data-profile-contact-dialog]').close()));
+
+    $('[data-profile-contact-form]').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const errorNode = $('[data-profile-contact-error]');
+      errorNode.hidden = true;
+      try {
+        if (!profileSupplierData) throw new Error('Supplier profile is no longer available.');
+        const id = form.elements._id.value;
+        const body = Object.fromEntries([...new FormData(form).entries()].filter(([key, value]) => key !== '_id' && String(value).trim()));
+        body.isPrimary = form.elements.isPrimary.checked;
+        body.isActive = form.elements.isActive.checked;
+        const contacts = (profileSupplierData.contacts || []).map(({ _id, ...contact }) => contact);
+        if (id) {
+          const index = (profileSupplierData.contacts || []).findIndex((contact) => String(contact._id) === String(id));
+          if (index >= 0) contacts[index] = body;
+        } else {
+          contacts.push(body);
+        }
+        await patchSupplierArray('contacts', contacts);
+        form.closest('dialog').close();
+        await loadProfileContacts();
+        feedback(id ? 'Contact updated.' : 'Contact added.');
+      } catch (err) {
+        errorNode.textContent = err.message;
+        errorNode.hidden = false;
+      }
+    });
+
+    // Profile document add
+    $('[data-profile-document-add]').addEventListener('click', () => {
+      $('[data-profile-document-title]').textContent = 'Save document metadata';
+      const form = $('[data-profile-document-form]');
+      form.reset();
+      form.dataset.mode = 'add';
+      form.elements._id.value = '';
+      $('[data-profile-document-dialog]').showModal();
+    });
+    $$('[data-profile-document-close]').forEach((btn) => btn.addEventListener('click', () => $('[data-profile-document-dialog]').close()));
+
+    $('[data-profile-document-form]').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const errorNode = $('[data-profile-document-error]');
+      errorNode.hidden = true;
+      try {
+        if (!profileSupplierData) throw new Error('Supplier profile is no longer available.');
+        const id = form.elements._id.value;
+        const body = Object.fromEntries([...new FormData(form).entries()].filter(([key, value]) => key !== '_id' && String(value).trim()));
+        const documents = (profileSupplierData.documents || []).map(({ _id, uploadedBy, uploadedAt, ...documentRecord }) => documentRecord);
+        if (id) {
+          const index = (profileSupplierData.documents || []).findIndex((documentRecord) => String(documentRecord._id) === String(id));
+          if (index >= 0) documents[index] = body;
+        } else {
+          documents.push(body);
+        }
+        await patchSupplierArray('documents', documents);
+        form.closest('dialog').close();
+        await loadProfileDocuments();
+        feedback(id ? 'Document metadata updated.' : 'Document metadata saved.');
+      } catch (err) {
+        errorNode.textContent = err.message;
+        errorNode.hidden = false;
+      }
+    });
+
+    $('[data-profile-document-rows]').addEventListener('click', (event) => {
+      const btn = event.target.closest('[data-profile-document-edit]');
+      if (!btn || !profileSupplierData) return;
+      const documentRecord = (profileSupplierData.documents || []).find((item) => String(item._id) === String(btn.dataset.profileDocumentEdit));
+      if (!documentRecord) return;
+      const form = $('[data-profile-document-form]');
+      form.reset();
+      form.dataset.mode = 'edit';
+      $('[data-profile-document-title]').textContent = 'Edit document metadata';
+      Object.entries(documentRecord).forEach(([key, value]) => {
+        const field = form.elements[key];
+        if (!field) return;
+        if (key === 'issueDate' || key === 'expiryDate') {
+          if (value) field.value = new Date(value).toISOString().slice(0, 10);
+        } else if (value !== null && typeof value !== 'object') {
+          field.value = value;
+        }
+      });
+      if (documentRecord.fileReference && form.elements.fileReference) form.elements.fileReference.value = documentRecord.fileReference;
+      form.elements._id.value = documentRecord._id;
+      $('[data-profile-document-dialog]').showModal();
+    });
+
+    // Profile product add
+    $('[data-profile-product-add]').addEventListener('click', async () => {
+      $('[data-profile-product-title]').textContent = 'Add product';
+      const form = $('[data-profile-product-form]');
+      form.reset();
+      form.dataset.mode = 'add';
+      form.elements._id.value = '';
+      await loadProductInventorySelect();
+      $('[data-profile-product-dialog]').showModal();
+    });
+    $$('[data-profile-product-close]').forEach((btn) => btn.addEventListener('click', () => $('[data-profile-product-dialog]').close()));
+
+    $('[data-profile-product-form]').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const errorNode = $('[data-profile-product-error]');
+      errorNode.hidden = true;
+      try {
+        if (!profileSupplierData) throw new Error('Supplier profile is no longer available.');
+        const id = form.elements._id.value;
+        const body = Object.fromEntries([...new FormData(form).entries()].filter(([key, value]) => key !== '_id' && String(value).trim()));
+        if (body.inventoryItemId) body.inventoryItemId = String(body.inventoryItemId);
+        body.unitPrice = Number(body.unitPrice || 0);
+        body.minimumOrderQuantity = Number(body.minimumOrderQuantity || 0);
+        body.standardLeadTimeDays = Number(body.standardLeadTimeDays || 0);
+        body.isPreferred = form.elements.isPreferred.checked;
+        body.isActive = form.elements.isActive.checked;
+        const products = (profileSupplierData.products || []).map(({ _id, history, ...product }) => product);
+        if (id) {
+          const index = (profileSupplierData.products || []).findIndex((product) => String(product._id) === String(id));
+          if (index >= 0) products[index] = body;
+        } else {
+          products.push(body);
+        }
+        await patchSupplierArray('products', products);
+        form.closest('dialog').close();
+        await loadProfileProducts();
+        feedback(id ? 'Product updated.' : 'Product added.');
+      } catch (err) {
+        errorNode.textContent = err.message;
+        errorNode.hidden = false;
+      }
+    });
+
+    $('[data-profile-product-rows]').addEventListener('click', async (event) => {
+      const btn = event.target.closest('[data-profile-product-edit]');
+      if (!btn || !profileSupplierData) return;
+      const product = (profileSupplierData.products || []).find((item) => String(item._id) === String(btn.dataset.profileProductEdit));
+      if (!product) return;
+      const form = $('[data-profile-product-form]');
+      form.reset();
+      form.dataset.mode = 'edit';
+      $('[data-profile-product-title]').textContent = 'Edit product';
+      await loadProductInventorySelect();
+      Object.entries(product).forEach(([key, value]) => {
+        const field = form.elements[key];
+        if (!field) return;
+        if (field.type === 'checkbox') field.checked = Boolean(value);
+        else if (key === 'effectiveDate' || key === 'expiryDate') {
+          if (value) field.value = new Date(value).toISOString().slice(0, 10);
+        } else if (value !== null && typeof value !== 'object') field.value = value;
+      });
+      form.elements._id.value = product._id;
+      $('[data-profile-product-dialog]').showModal();
+    });
+
+    $('[data-profile-activity-type]').addEventListener('change', loadProfileActivity);
 
     $('[data-procurement-run-report]').addEventListener('click', loadReport);
     $('[data-procurement-clear]').addEventListener('click', () => {
@@ -610,7 +1417,7 @@ const tabs = [
     .procurement-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
     .procurement-card { border: 1px solid var(--color-border); border-radius: 10px; background: #fff; overflow: hidden; }
     .procurement-card header { height: 52px; display: flex; align-items: center; padding: 0 18px; border-bottom: 1px solid var(--color-border); }
-    .procurement-card h2 { margin: 0; color: var(--color-primary-dark); font-size: 14px; }
+    .procurement-card h2, .procurement-card h3 { margin: 0; color: var(--color-primary-dark); font-size: 14px; }
     .procurement-activity { list-style: none; margin: 0; padding: 12px 18px; display: grid; gap: 8px; color: #46574F; font-size: 12px; }
     .procurement-feedback { margin: 0; padding: 10px 12px; border: 1px solid #B8D9C7; border-radius: 8px; background: #EFF8F3; color: #26624B; font-size: 12px; }
     .procurement-feedback[data-error="true"] { border-color: #E9C1BC; background: #FFF1EF; color: #9B3B32; }
@@ -628,5 +1435,27 @@ const tabs = [
     .procurement-report { border: 1px solid var(--color-border); border-radius: 10px; background: #fff; padding: 16px; }
     @media (max-width: 1100px) { .procurement-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } .procurement-grid { grid-template-columns: 1fr; } }
     @media (max-width: 760px) { .procurement-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } .procurement-form-grid { grid-template-columns: 1fr; } .procurement-wide { grid-column: auto; } }
+
+    /* Supplier profile */
+    .procurement-profile-dialog { position: relative; inset: auto; margin: 0; max-width: none; width: 100%; max-height: none; overflow: visible; box-shadow: none; display: flex; flex-direction: column; }
+    .procurement-profile-dialog[hidden] { display: none; }
+    .procurement-profile-card { display: flex; flex-direction: column; }
+    .procurement-profile-card header { padding: 12px 16px; }
+    .procurement-profile-card header h3 { font-size: 15px; }
+    .procurement-profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .procurement-profile-full { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .procurement-profile-list { margin: 0; padding: 0; display: grid; gap: 6px; font-size: 12px; color: #46574F; }
+    .procurement-profile-list dt { color: #78847D; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+    .procurement-profile-list dd { margin: 0 0 4px 0; font-size: 12px; color: #24332D; }
+    .procurement-profile-addresses { font-size: 12px; color: #46574F; line-height: 1.5; }
+    .procurement-profile-empty { color: #78847D; font-size: 12px; margin: 0; padding: 16px 0; }
+    .procurement-profile-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--color-border); margin-bottom: 16px; }
+    .procurement-profile-tabs button { padding: 10px 16px; border: 0; border-bottom: 3px solid transparent; background: transparent; font: inherit; font-size: 12px; font-weight: 700; color: #78847D; cursor: pointer; }
+    .procurement-profile-tabs button.active { border-bottom-color: var(--color-secondary); color: var(--color-primary-dark); }
+    .procurement-profile-toolbar { display: flex; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--color-border); background: #F7F9F8; }
+    .procurement-profile-actions { display: flex; gap: 8px; margin-top: 12px; }
+    .procurement-profile-warn { color: #9B3B32; font-weight: 700; font-size: 11px; }
+    .procurement-profile-ref { color: #78847D; font-size: 11px; margin-top: 2px; }
+    .procurement-profile-loading { padding: 24px; text-align: center; color: #78847D; }
   </style>
 </section>
